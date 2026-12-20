@@ -1,6 +1,6 @@
 # 🎲 Mini-RPG Textuel — Guide complet d'apprentissage Rust
 
-> **Statut** : document de référence — *aucun code de jeu n'est encore écrit*.
+> **Statut** : guide général pour créer ce programme, pas à pas — le code qu'il décrit est entièrement implémenté dans ce dépôt.
 > **But** : apprendre Rust (et le "faire de la POO en Rust") à travers un vrai projet, avec du code abondamment commenté.
 > **Langue** : documentation et commentaires en français, identifiants du code en anglais (convention idiomatique).
 
@@ -40,29 +40,31 @@
 
 ## 0. Comment utiliser ce guide
 
+Cette section te dit à qui le guide s'adresse, comment le lire et quelles conventions il suit. Deux minutes de lecture, et tu sauras où chercher quoi.
+
 ### 0.1 À qui s'adresse ce guide
 
-À quelqu'un qui **connaît déjà la programmation** (variables, boucles, fonctions, notions de classes/interfaces) et qui veut apprendre Rust en profondeur, en particulier :
+Ce guide est fait pour toi si tu sais déjà programmer (variables, boucles, fonctions, et quelques notions de classes ou d'interfaces) et que tu veux apprendre Rust en profondeur. Concrètement, tu vas apprendre à :
 
-- comment remplacer l'héritage par la **composition** ;
-- comment remplacer les interfaces par les **traits** ;
-- comment obtenir du **polymorphisme** (generics et `dyn Trait`) ;
-- comment le compilateur garantit la **mémoire** (ownership, borrowing, lifetimes) ;
-- comment **structurer** un projet (modules, erreurs, tests).
+- remplacer l'héritage par la **composition**, c'est-à-dire construire des types qui *contiennent* d'autres types au lieu d'en dériver ;
+- remplacer les interfaces par les **traits**, les contrats de comportement de Rust ;
+- obtenir du **polymorphisme**, grâce aux génériques et à `dyn Trait` ;
+- comprendre comment le compilateur garantit la **sécurité mémoire** (ownership, borrowing, lifetimes) ;
+- **structurer** un projet proprement (modules, erreurs, tests).
 
-Aucune connaissance préalable de Rust n'est nécessaire, mais une expérience de Java/C++/Python aide beaucoup.
+Aucune connaissance préalable de Rust n'est nécessaire : le guide part de zéro. Si tu viens de Java, C++ ou Python, tu iras plus vite, car de nombreux concepts s'y retrouvent.
 
 ### 0.2 Deux façons de lire ce document
 
-**Parcours A — lecture complète avant le code (recommandé).**
-Lisez les sections 1 à 5, puis survolez les sections 6 à 8. Vous aurez la carte mentale du projet. Gardez le document ouvert pendant l'implémentation et lisez la section 3 en parallèle du fichier correspondant.
+Tu peux lire ce guide de deux façons ; choisis celle qui te ressemble, et n'hésite pas à mélanger.
 
-**Parcours B — lecture au fil du code.**
-Implémentez la Phase 1, puis lisez les concepts associés (§3.1, §3.4, §3.7, §3.11…). Chaque module de la section 6 indique les concepts qu'il illustre.
+**Parcours A — lire le guide avant de coder (recommandé).** Lis d'abord les sections 1 à 5 : tu auras une carte mentale complète du projet. Ensuite, survole les sections 6 à 8. Quand tu passes à l'implémentation, garde le guide ouvert et relis les fiches de la section 3 en même temps que le fichier de code correspondant.
+
+**Parcours B — apprendre au fil du code.** Commence directement par la Phase 1, puis lis les fiches de la section 3 au fur et à mesure des concepts que tu rencontres (§3.1, §3.4, §3.7, §3.11…). Chaque module de la section 6 indique quels concepts il illustre : tu sauras donc toujours quelle fiche ouvrir.
 
 ### 0.3 Conventions de commentaires dans le code
 
-Tout le code produit utilisera les mêmes marqueurs, pour faciliter la lecture :
+Dans tout le code de ce projet, tu rencontreras les mêmes marqueurs de commentaire. Chacun signale un type d'information précis : les reconnaître te dit instantanément si un commentaire explique un concept, prévient d'un piège ou te propose un exercice.
 
 | Marqueur | Signification |
 |----------|---------------|
@@ -75,7 +77,7 @@ Tout le code produit utilisera les mêmes marqueurs, pour faciliter la lecture :
 | `///` | Documentation rustdoc (visible via `cargo doc`) |
 | `//!` | Documentation du module (en tête de fichier) |
 
-Exemple :
+Voici un trait commenté selon ces conventions :
 
 ```rust
 /// Trait de base pour toute entité du jeu.
@@ -105,6 +107,8 @@ pub trait Entity {
 
 ### 0.4 Commandes utiles
 
+Tu utiliseras surtout ces commandes Cargo. Reviens à cette liste dès que l'une d'elles t'échappe :
+
 ```bash
 cargo check                 # compile sans produire d'exécutable (rapide)
 cargo build                 # compile
@@ -118,9 +122,11 @@ cargo doc --open            # documentation HTML du crate
 cargo run --example 03_traits   # lance un exemple pédagogique
 ```
 
-### 0.5 Encadré — incohérences corrigées lors de la relecture du guide
+### 0.5 Ce que la relecture a corrigé
 
-Ce guide a été relu de façon critique avant l'implémentation. Les erreurs les plus instructives sont listées ici : les rencontrer dans la documentation aide à les reconnaître dans son propre code.
+Avant d'écrire la moindre ligne de code, ce guide a été relu d'un œil critique — et cette relecture a permis de corriger plusieurs incohérences. Le tableau ci-dessous les récapitule : pour chacune, tu trouveras la correction appliquée et la leçon à en tirer.
+
+Tu n'as pas encore rencontré la plupart des types et des erreurs cités dans la colonne de gauche, et c'est normal : concentre-toi sur la colonne « Leçon », et reviens à ce tableau quand ces éléments apparaîtront dans le code.
 
 | Piège initial | Correction apportée | Leçon |
 |---------------|---------------------|-------|
@@ -138,26 +144,33 @@ Ce guide a été relu de façon critique avant l'implémentation. Les erreurs le
 | Sauvegarde sans état du boss, chargement sans validation de slot | `boss_defeated` persisté, `Inventory::restore` + `SaveError::InvalidData` | Un état persistant doit être sauvegardé et revalidé au chargement |
 | `BTreeMap<EquipmentSlot, _>` sans `Ord` sur la clé | `EquipmentSlot` dérive `PartialOrd, Ord` | Une collection triée exige une relation d'ordre total sur sa clé |
 
+Si un jour tu repères une incohérence dans une documentation ou dans ton propre code, cherche quelle règle elle viole : c'est souvent là que se cache la leçon la plus utile.
+
 ---
 
 ## 1. Mise en place
 
+Cette section t'installe : elle vérifie que tu as les bons outils, décrit le point de départ du projet et montre la structure visée à la fin. Compte un quart d'heure.
+
 ### 1.1 Prérequis
 
-- **rustup** (gestionnaire de toolchains) : <https://rustup.rs>
-- Un éditeur avec **rust-analyzer** (VS Code + extension *rust-analyzer*, ou RustRover).
-- Vérification :
+Deux outils, et c'est tout :
+
+- **rustup**, le gestionnaire de toolchains de Rust : tu l'installeras depuis <https://rustup.rs> s'il n'est pas déjà présent ;
+- un éditeur avec **rust-analyzer**, l'extension qui fournit l'autocomplétion et la vérification en direct (VS Code avec l'extension *rust-analyzer*, ou RustRover).
+
+Vérifie ensuite ta version de Rust :
 
 ```bash
 rustc --version    # >= 1.85 (édition 2024) ; 1.86 recommandé
 cargo --version
 ```
 
-> **Note de version** : l'édition 2024 exige rustc ≥ 1.85. Les API `get_disjoint_mut` (emprunts mutables disjoints d'un tableau) et l'upcasting `dyn` utilisées comme exemples sont stables depuis **1.86** ; avec 1.85, remplacez-les par `split_at_mut` et des conversions explicites.
+> **Note de version** : l'édition 2024 de Rust exige rustc ≥ 1.85. Deux API utilisées comme exemples dans ce guide, `get_disjoint_mut` (emprunter en même temps plusieurs tranches disjointes d'un tableau) et l'upcasting `dyn` (convertir un `&dyn SousTrait` en `&dyn SuperTrait`), ne sont stables que depuis **1.86**. Si tu es en 1.85, remplace-les par `split_at_mut` et des conversions explicites ; tout le reste du guide fonctionne pareil.
 
 ### 1.2 Le projet existe déjà
 
-Le dossier contient un crate minimal :
+Ton dossier de travail contient déjà un crate minimal, tel que `cargo new` le crée :
 
 ```text
 example/
@@ -169,9 +182,11 @@ example/
 └── target/
 ```
 
-Renommer le crate en `mini-rpg` est **optionnel** : à l'intérieur du crate on utilise `crate::…`, mais le nom du package apparaît dans les imports externes (`example::…` dans `main.rs`, `tests/` et les doc tests). Le renommer imposerait de remplacer ces imports par `mini_rpg::…` (cf. §6.16). On garde `example` dans ce guide pour éviter ces retouches.
+Le crate s'appelle `example`. Tu peux le renommer, mais le guide le conserve volontairement : un renommage en `mini-rpg` imposerait de corriger tous les imports externes, c'est-à-dire les lignes `use example::…` que contiennent `main.rs`, les `tests/` et les doc tests (elles deviendraient `use mini_rpg::…`, voir §6.16). À l'intérieur du crate, en revanche, le mot-clé `crate::…` ne dépend pas du nom du package : rien d'autre ne serait à changer.
 
 ### 1.3 `Cargo.toml` cible (commenté)
+
+Voici le `Cargo.toml` complet du projet, chaque dépendance étant commentée. Copie-le tel quel : le guide suppose qu'il est en place dès la Phase 0.
 
 ```toml
 [package]
@@ -186,9 +201,11 @@ serde_json = "1"          # format JSON de sauvegarde (Phase 5)
 thiserror = "2"           # dérivation ergonomique d'erreurs
 ```
 
-> **WHY** : `rand`, `thiserror` et `serde` servent dès les premières phases ; `serde_json` sert surtout en Phase 5. On peut tout déclarer dès maintenant (toutes les dépendances déclarées sont compilées par Cargo, mais `serde_json` est très léger) ou n'ajouter `serde`/`serde_json` qu'en Phase 5. Le guide suppose qu'elles sont toutes présentes dès la Phase 0 pour éviter des allers-retours dans `Cargo.toml`.
+> **Pourquoi déclarer les quatre tout de suite ?** `rand`, `thiserror` et `serde` servent dès les premières phases, et `serde_json` seulement en Phase 5 ; tu pourrais donc n'ajouter ces deux derniers plus tard. Mais Cargo compile aussi les dépendances déclarées (et `serde_json` est très léger), et tout déclarer dès le départ évite d'avoir à revenir modifier `Cargo.toml` en cours de route : c'est ce que le guide suppose.
 
 ### 1.4 Structure cible des dossiers
+
+Voici à quoi ressemblera l'arborescence à la fin du projet. Ne crée rien pour l'instant : chaque phase crée ses fichiers au fur et à mesure, et le rôle de chacun est détaillé en section 5.
 
 ```text
 src/
@@ -234,17 +251,23 @@ tests/
 
 ### 1.5 Vérification de départ
 
+Pour vérifier que tout est en ordre, lance :
+
 ```bash
 cargo check   # doit réussir sur le "Hello, world!"
 ```
+
+Si la compilation passe sans erreur, ton environnement est prêt. La section 2 pose d'abord le cadre théorique, avant de revenir au code.
 
 ---
 
 ## 2. Rust et la POO
 
+Avant d'entrer dans le détail des concepts (section 3), ce chapitre replace Rust par rapport à la POO que tu connais : ce qui change, ce qui reste, et comment traduire tes réflexes de Java, C++ ou Python.
+
 ### 2.1 Le malentendu
 
-Rust **n'a pas de classes ni d'héritage**, et pourtant on peut parfaitement « faire de la POO » en Rust : encapsulation, abstraction, polymorphisme. Seul l'héritage d'implémentation disparaît, remplacé par la **composition** et les **traits**.
+Rust n'a ni classes ni héritage. Et pourtant, on y fait très bien de la POO : l'encapsulation, l'abstraction et le polymorphisme existent tous, simplement portés par d'autres mécanismes (modules et visibilité, traits, génériques et `dyn Trait`). Seul l'héritage d'implémentation disparaît, remplacé par la **composition** et les **traits**. Le tableau ci-dessous fait la traduction pilier par pilier :
 
 | Pilier POO | Java / C++ / Python | Rust |
 |------------|---------------------|------|
@@ -258,9 +281,11 @@ Rust **n'a pas de classes ni d'héritage**, et pourtant on peut parfaitement « 
 | **Surcharge de méthodes** | Oui | ❌ Non (un seul `impl` par méthode ; on utilise des traits) |
 | **Surcharge d'opérateurs** | Oui | ✅ Via traits (`Add`, `Index`, `Deref`…) |
 
+Les deux sections suivantes montrent les transformations les plus importantes : l'héritage devient composition (§2.2), et le polymorphisme se répartit entre trois outils (§2.3).
+
 ### 2.2 Héritage → composition
 
-Le réflexe POO classique :
+En Java, tu traduirais le besoin « un joueur et un ennemi partagent des PV » par une cascade d'héritage :
 
 ```java
 // Java
@@ -269,7 +294,7 @@ class Player extends Character { Inventory inventory; }
 class Enemy extends Character { LootTable loot; }
 ```
 
-En Rust, on **compose** :
+En Rust, l'héritage n'existe pas : tu composes. Concrètement, `Player` et `Enemy` contiennent tous deux un `Character`, et chacun ajoute ce qui lui est propre :
 
 ```rust
 // Rust — Player et Enemy CONTIENNENT un Character
@@ -295,7 +320,7 @@ pub struct Enemy {
 }
 ```
 
-Les comportements communs (nom, PV, dégâts) passent par un **trait** :
+Et les comportements communs — nom, PV, dégâts — se partagent par un **trait** : chaque type l'implémente en déléguant au `Character` qu'il contient :
 
 ```rust
 pub trait Entity {
@@ -321,11 +346,15 @@ impl Entity for Player {
 }
 ```
 
-> **WHY** : la composition rend les dépendances explicites, évite le « diamond problem », facilite les tests (on peut remplacer un composant), et permet de faire évoluer chaque partie indépendamment.
+> **Pourquoi ce choix ?** Avec la composition, chaque structure montre explicitement ce qu'elle contient : les dépendances se lisent dans les champs. Les tests peuvent remplacer un composant isolé, et chaque partie évolue indépendamment. Quant au « problème du diamant » de l'héritage multiple (deux classes qui héritent du même grand-parent et se disputent son code), il n'a simplement plus lieu d'exister.
 >
 > **RUST BOOK** : ch. 18.1 et 18.3 (« Object-Oriented Programming Features ») dans l'édition actuelle du livre ; ces chapitres étaient numérotés 17 avant l'ajout du chapitre asynchrone.
 
-### 2.3 Les deux polymorphismes
+Tu retrouveras cette transformation en détail dans les fiches §3.4 (structs et `impl`) et §3.7 (traits), avec le code réel du projet.
+
+### 2.3 Trois façons de faire du polymorphisme
+
+Quand ton code doit agir sur des types différents — par exemple, faire s'affronter n'importe quels combattants — Rust te propose trois outils. L'arbre de décision suivant t'aide à les choisir :
 
 ```
 Besoin de comportements différents selon le type ?
@@ -347,7 +376,7 @@ Besoin de comportements différents selon le type ?
                                   (souvent le meilleur choix !)
 ```
 
-Trois exemples côte à côte :
+Trois exemples côte à côte, pour le même besoin (faire combattre deux combattants, quel que soit leur type concret) :
 
 ```rust
 // 1. GENERICS : le compilateur génère une version par type concret
@@ -387,21 +416,27 @@ fn resolve(encounter: Encounter) {
 | Erreurs à la compilation | Très tôt | Tôt (object safety) | Tôt (match exhaustif) |
 | Usage typique | Hot paths, API génériques | Inventaire, plugins, I/O | États, commandes, items |
 
+Les fiches §3.5 (enums), §3.8 (génériques) et §3.9 (trait objects) reprennent chacun de ces outils avec le code du projet.
+
 ### 2.4 Règles d'or
 
-1. **Composition > héritage.** Toujours.
-2. **Traits pour les contrats**, enums pour les variantes fermées.
-3. **Ne pas abstraire trop tôt** : commencer concret, extraire un trait quand un 2ᵉ type apparaît.
-4. **`&self` par défaut**, `&mut self` seulement si nécessaire, `self` seulement pour consommer.
-5. **Les erreurs sont des valeurs** : `Result<T, E>`, jamais d'exceptions.
+Cinq règles résument ce chapitre ; tu les verras appliquées partout dans le code du projet.
+
+1. **Préfère la composition à l'héritage.** En Rust, la question ne se pose même pas : l'héritage n'existe pas.
+2. **Utilise les traits pour les contrats** (ce qu'un type sait faire), et les enums pour les ensembles fermés de variantes (états, commandes, types d'objets).
+3. **N'abstrais pas trop tôt.** Commence concret, et extrais un trait seulement quand un deuxième type concret apparaît.
+4. **Choisis `&self` par défaut**, `&mut self` quand la méthode modifie l'objet, et `self` seulement quand elle doit consommer la valeur.
+5. **Traite les erreurs comme des valeurs** : une opération faillible retourne `Result<T, E>`, et Rust n'a pas d'exceptions.
 
 ---
 
 ## 3. Concepts Rust illustrés
 
-> Chaque concept ci-dessous est illustré avec du code **du projet**, puis relié à un fichier réel de la section 6.
+Chaque fiche ci-dessous présente un concept Rust, l'illustre avec du code **du projet**, puis le relie au fichier réel de la section 6 où il vit. Les fiches se lisent indépendamment, mais elles suivent un ordre logique : posséder (§3.1), prêter (§3.2), garantir la validité (§3.3), structurer et modéliser (§3.4 à §3.6), partager des comportements (§3.7 à §3.9), organiser le code (§3.10), gérer les erreurs (§3.11) et enfin les mécanismes de confort (§3.12, §3.13).
 
 ### 3.1 Ownership — le socle
+
+La règle d'ownership est le fondement du langage : tout le reste — emprunts, lifetimes, choix de conception — en découle. La voici :
 
 **Définition.** Chaque valeur a **un seul propriétaire** à un instant donné. Quand le propriétaire sort de portée, la valeur est libérée (`Drop`). Assigner une valeur à une autre variable la **déplace** (move) — sauf si le type est `Copy`.
 
@@ -422,12 +457,12 @@ fn main() {
 }
 ```
 
-**Pourquoi ça existe.** Pas de ramasse-miettes, pas de fuite, pas de double libération : la mémoire est libérée **déterministe** quand le propriétaire meurt.
+**Pourquoi cette règle existe.** Rust n'a pas de ramasse-miettes, mais il ne laisse rien fuiter : dès que le propriétaire d'une valeur sort de portée, la mémoire est libérée, de façon déterministe. C'est la règle du propriétaire unique qui permet au compilateur de le garantir — sans détection d'erreur à l'exécution, et sans fuite ni double libération.
 
-**Dans le jeu.**
-- L'inventaire **possède** ses objets (`Vec<InventoryItem>`).
-- Donner un objet à un PNJ le **déplace** hors de l'inventaire.
-- `Player` possède `Character` et `Inventory` ; `Enemy` possède `Character`.
+**Dans le jeu.** Cette règle structure tout :
+- l'inventaire **possède** ses objets (ils vivent dans un `Vec<InventoryItem>`, et meurent avec lui) ;
+- donner un objet à un PNJ le **déplace** hors de l'inventaire : le sac ne peut plus s'en servir ;
+- `Player` possède `Character` et `Inventory`, et `Enemy` possède son propre `Character` : chaque donnée a exactement un responsable.
 
 **Pièges.**
 
@@ -452,16 +487,18 @@ consume(potion);
 consume(potion2);
 ```
 
-> Dans cet exemple, `consume` prend la valeur par move ; dans le vrai jeu, `Consumable::consume` prend `self: Box<Self>` (cf. §3.9). `Potion` dérive `Clone` (cf. §6.6) : cloner avant de consommer crée bien deux exemplaires indépendants.
+> Précision sur l'exemple : `consume` prend la valeur par move ; dans le vrai jeu, `Consumable::consume` prend `self: Box<Self>` (voir §3.9), et `Potion` dérive `Clone` (voir §6.6). Cloner avant de consommer crée donc bien deux exemplaires indépendants.
 
 > **RUST BOOK** : ch. 4.1 (What is Ownership?).
 
 ### 3.2 Borrowing — prêter sans donner
 
-**Définition.** On peut **emprunter** une valeur au lieu de la déplacer :
+Déplacer une valeur à chaque lecture serait insupportable : Rust permet aussi d'**emprunter**, c'est-à-dire de donner un accès temporaire sans abandonner la propriété.
 
-- `&T` : emprunt **partagé** (lecture), plusieurs simultanés autorisés.
-- `&mut T` : emprunt **exclusif** (écriture), un seul à la fois, et aucun `&T` simultané.
+**Définition.** Un emprunt est une référence vers une valeur que tu possèdes toujours. Il prend deux formes :
+
+- `&T` : emprunt **partagé** (lecture seule) — tu peux en prendre plusieurs en même temps ;
+- `&mut T` : emprunt **exclusif** (lecture-écriture) — un seul à la fois, et aucun emprunt partagé simultané.
 
 > **Règle** : à tout instant, soit *N* lecteurs, soit *1* écrivain. Jamais les deux.
 
@@ -508,9 +545,9 @@ impl Player {
 
 Le compilateur sait que `character` et `inventory` sont **deux champs différents** : il autorise `&character.name` (lecture) et `&mut inventory` (écriture) en même temps.
 
-**Dans le jeu.**
-- Le combat passe `&mut Player` aux actions, et les ennemis sont dans un `Vec<Enemy>` séparé → pas de conflit.
-- `Combat::play_round(&mut self, player: &mut Player, action, dice)` : `self` (le combat) et `player` sont deux valeurs distinctes.
+**Dans le jeu.** Deux exemples d'emprunts qui vivent bien ensemble :
+- pendant un combat, les ennemis vivent dans un `Vec<Enemy>` séparé et le joueur est passé comme `&mut Player` aux actions : deux valeurs distinctes, donc aucun conflit ;
+- de même, `Combat::play_round(&mut self, player: &mut Player, action, dice)` emprunte le combat et le joueur en même temps — permis, car ce sont deux valeurs différentes.
 
 **Pièges.**
 
@@ -538,7 +575,9 @@ player.character.hp -= 10;
 
 ### 3.3 Lifetimes — des références qui restent valides
 
-**Définition.** Une lifetime est la **durée de validité** d'une référence. Le compilateur vérifie qu'aucune référence ne survit à ses données. La plupart du temps, tout est **inféré** (élision) ; on n'écrit des lifetimes explicites que quand le compilateur ne peut pas deviner.
+Emprunter pose une question nouvelle : combien de temps la référence reste-t-elle utilisable ? C'est exactement ce que vérifient les lifetimes.
+
+**Définition.** Une lifetime est la **durée de validité** d'une référence : le compilateur vérifie qu'aucune référence ne survit aux données vers lesquelles elle pointe. La plupart du temps, tout est **inféré** — on parle d'« élision » — et tu n'écris des lifetimes explicites que quand le compilateur ne peut pas deviner.
 
 **Cas réel du projet — retour de référence :**
 
@@ -559,7 +598,7 @@ impl World {
 }
 ```
 
-**Pourquoi le projet n'utilise PAS `Quest<'world>` partout.** Une quête qui stockerait des `&'world Location` forcerait le `World` à vivre plus longtemps que les quêtes, complexifierait la sauvegarde et la boucle de jeu, pour peu de bénéfice. On utilise des **identifiants** (`LocationId(u32)`), comme la plupart des jeux (cf. ECS). Les lifetimes sont tout de même pratiquées là où elles sont naturelles : méthodes retournant des références.
+**Pourquoi le projet n'utilise pas `Quest<'world>` partout.** Une quête qui stockerait des `&'world Location` obligerait le `World` à vivre plus longtemps que les quêtes : la sauvegarde et la boucle de jeu se compliqueraient, pour très peu de bénéfice. Le projet utilise donc des **identifiants** (`LocationId(u32)`), comme la plupart des jeux (architecture ECS, « Entity Component System »). Les lifetimes restent pratiquées là où elles sont naturelles : dans les méthodes qui retournent des références.
 
 **Variante pédagogique avancée** (uniquement dans `examples/05_lifetimes.rs`, pas dans le jeu) :
 
@@ -604,15 +643,17 @@ impl<'world> Quest<'world> {
 Ici, le compilateur interdit de garder une `Quest` vivante après le `Location` qu'elle référence (donc après le `World` qui le possède).
 
 **Pièges.**
-- E0106 : lifetime manquante sur un retour de référence.
-- Retourner `&` vers une variable locale → interdit (elle meurt à la fin de la fonction).
-- Ne pas mettre de lifetime « partout » : c'est un symptôme de design (préférer posséder les données ou utiliser des IDs).
+- **E0106** : une lifetime manque sur un retour de référence — le compilateur ne peut pas deviner combien de temps la référence vit.
+- **Retourner une référence vers une variable locale** : interdit, car la variable meurt à la fin de la fonction.
+- **Écrire des lifetimes « partout »** : c'est le symptôme d'un design à revoir — préfère posséder les données ou utiliser des identifiants.
 
 > **RUST BOOK** : ch. 10.3 (Validating References with Lifetimes).
 
 ### 3.4 Structs et `impl`
 
-**Définition.** `struct` regroupe des données nommées ; `impl` ajoute des méthodes **au type**. Pas de « méthode dans la classe » : le comportement est séparé des données, mais associé.
+Où met-on les méthodes en Rust, puisqu'il n'y a pas de classes ? À côté des données, dans un bloc `impl`.
+
+**Définition.** Une `struct` regroupe des données nommées ; un bloc `impl` attache des méthodes **au type**. Il n'y a pas de « méthode dans la classe » : le comportement est écrit séparément des données, mais leur reste associé.
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -656,10 +697,10 @@ impl Character {
 ```
 
 **Points clés.**
-- `Self` = alias du type en cours d'implémentation.
-- `impl Into<String>` : sucre syntaxique pour `T: Into<String>`.
-- Mise à jour de struct : `Character { hp: 50, ..old_character }` (syntaxe `..`).
-- Pas de surcharge : deux `fn heal` de signatures différentes sont interdites → utiliser des traits.
+- **`Self`** est un alias du type en cours d'implémentation.
+- **`impl Into<String>`** est un raccourci d'écriture (du « sucre syntaxique ») pour `T: Into<String>` : la fonction accepte aussi bien une chaîne littérale (`&str`) qu'un `String`.
+- La **mise à jour de struct** `Character { hp: 50, ..old_character }` reprend tous les champs de `old_character` sauf ceux cités explicitement (syntaxe `..`).
+- **Pas de surcharge** : deux `fn heal` de signatures différentes dans le même `impl` sont interdites — pour varier le comportement, utilise des traits (§3.7).
 
 **Dans le jeu.** `Character` est **partagé par composition** entre `Player` et `Enemy` — c'est le cœur de la leçon « composition plutôt qu'héritage ». `Npc` n'a pas de PV : il ne contient que son identité et ses dialogues.
 
@@ -667,7 +708,9 @@ impl Character {
 
 ### 3.5 Enums — des types somme
 
-**Définition.** Un `enum` est une valeur qui est **exactement l'une** de plusieurs variantes. Chaque variante peut porter des données. C'est l'outil le plus puissant de Rust pour modéliser un domaine.
+« La commande saisie est un déplacement, ou une attaque, ou un dialogue… » En Java, tu modéliserais cela par une classe abstraite et des sous-classes ; Rust fait plus simple avec un seul type.
+
+**Définition.** Un `enum` est une valeur qui est **exactement l'une** de plusieurs variantes, chaque variante pouvant porter des données. C'est l'outil de prédilection de Rust pour modéliser un domaine.
 
 ```rust
 /// Classe du joueur : détermine les statistiques de départ et la progression.
@@ -729,7 +772,9 @@ match find_item(&player.inventory, "Potion de soin") {
 
 ### 3.6 Pattern matching
 
-**Définition.** `match` compare une valeur à des motifs et **doit couvrir tous les cas** (exhaustivité vérifiée à la compilation). Variantes utiles : `if let`, `while let`, `let ... else`, gardes `if`, liaisons `@`.
+Les enums seraient peu utiles sans l'outil qui les déplie : `match`.
+
+**Définition.** `match` compare une valeur à des motifs, et **doit couvrir tous les cas** — le compilateur vérifie cette exhaustivité. Plusieurs variantes utiles existent : `if let`, `while let`, `let ... else`, des gardes `if`, et des liaisons `@`.
 
 ```rust
 pub fn describe_command(cmd: &Command) -> String {
@@ -771,13 +816,15 @@ match event {
 }
 ```
 
-**Dans le jeu.** Le pattern matching pilote : le parsing des commandes, la résolution des actions de combat, les objectifs de quête, l'affichage des objets.
+**Dans le jeu.** Le pattern matching pilote presque tout : le parsing des commandes, la résolution des actions de combat, la progression des objectifs de quête et l'affichage des objets.
 
 > **RUST BOOK** : ch. 6.2 et ch. 19 (Patterns) dans l'édition actuelle.
 
 ### 3.7 Traits — les contrats
 
-**Définition.** Un trait déclare des méthodes qu'un type **doit** fournir (ou hérite d'une implémentation par défaut). C'est l'équivalent d'une interface, en plus flexible.
+En Java ou en C#, tu garantirais que plusieurs types savent faire la même chose avec une `interface`. Rust a son équivalent, plus flexible.
+
+**Définition.** Un trait déclare des méthodes qu'un type **doit** fournir — ou qu'il hérite d'une implémentation par défaut. C'est l'équivalent d'une interface, en plus flexible.
 
 ```rust
 /// Contrat minimal d'une entité vivante.
@@ -816,9 +863,9 @@ pub trait Combatant: Entity {
 ```
 
 **Points clés.**
-- Un type peut implémenter **plusieurs traits** (pas de hiérarchie unique).
-- Une méthode par défaut peut être **redéfinie** (override).
-- **Orphan rule** : on ne peut implémenter un trait externe que pour un type local (ou un trait local pour un type externe). Cela évite les conflits globaux.
+- Un type peut implémenter **plusieurs traits** : pas de hiérarchie unique à respecter.
+- Une méthode par défaut peut être **redéfinie** (override) par chaque implémentation.
+- **Orphan rule** : tu ne peux implémenter un trait externe que pour un type local — ou un trait local pour un type externe. Cette règle évite les conflits entre crates.
 
 | Cas | Autorisé ? |
 |-----|-----------|
@@ -833,7 +880,9 @@ pub trait Combatant: Entity {
 
 ### 3.8 Generics — le polymorphisme à coût nul
 
-**Définition.** Un paramètre de type `T` rend une fonction ou un struct réutilisable pour tout type satisfaisant les bornes (`T: Trait`). À la compilation, Rust **monomorphise** : il génère une version spécialisée par type concret.
+Écrire une version d'une fonction pour chaque type serait épuisant ; les génériques écrivent le code une seule fois, sans rien payer à l'exécution.
+
+**Définition.** Un paramètre de type `T` rend une fonction ou un struct réutilisable pour tout type satisfaisant les bornes (`T: Trait`). À la compilation, Rust **monomorphise** : il génère une version spécialisée pour chaque type concret utilisé.
 
 ```rust
 use rand::Rng;
@@ -872,16 +921,18 @@ fn identity<T>(x: T) -> T { x }
         └── identity::<String> (code généré pour String)
 ```
 
-**Dans le jeu.**
-- `roll_die<R: Rng>` : dés testables.
-- `Game::run_with(input: impl BufRead, output: impl Write)` : boucle testable.
-- `Character::new(name: impl Into<String>, …)` : ergonomie des appels.
+**Dans le jeu.** Trois usages concrets :
+- `roll_die<R: Rng>` : les dés acceptent n'importe quel générateur, donc un générateur seedé pour des tests reproductibles ;
+- `Game::run_with(input: impl BufRead, output: impl Write)` : la boucle de jeu tourne sans terminal réel, avec une entrée et une sortie injectées ;
+- `Character::new(name: impl Into<String>, …)` : les appels passent aussi bien une chaîne littérale qu'un `String`.
 
 > **RUST BOOK** : ch. 10.1 (Generic Data Types).
 
 ### 3.9 Trait objects — le polymorphisme dynamique
 
-**Définition.** `dyn Trait` désigne « un type quelconque qui implémente `Trait` », dont la taille n'est pas connue à la compilation. On l'utilise derrière un pointeur : `&dyn Trait`, `Box<dyn Trait>`, `Rc<dyn Trait>`, `Arc<dyn Trait>`.
+Il reste un cas que les génériques ne couvrent pas : celui où tu ne connais pas le type concret au moment d'écrire le code — une collection qui mélange des types différents, par exemple. Rust le résout avec `dyn Trait`.
+
+**Définition.** `dyn Trait` désigne « un type quelconque qui implémente `Trait` », dont la taille n'est pas connue à la compilation. On l'utilise donc toujours derrière un pointeur : `&dyn Trait`, `Box<dyn Trait>`, `Rc<dyn Trait>` ou `Arc<dyn Trait>`.
 
 ```rust
 /// Un emplacement d'équipement peut contenir N'IMPORTE QUEL équipement :
@@ -931,9 +982,9 @@ pub trait Good {
 }
 ```
 
-Autres restrictions : pas de `Self` en retour (sauf `Box<Self>` etc.), pas de constantes associées utilisées dynamiquement.
+Deux autres restrictions existent : une méthode ne peut pas retourner `Self` (sauf via des types comme `Box<Self>`), et les constantes associées ne peuvent pas être appelées dynamiquement.
 
-**Consommer un objet boxé :**
+**Consommer un objet dans une `Box` :**
 
 ```rust
 pub trait Consumable: Item {
@@ -950,7 +1001,9 @@ pub trait Consumable: Item {
 
 ### 3.10 Modules et visibilité
 
-**Définition.** Un module (`mod`) organise le code et contrôle la visibilité. Par défaut, tout est **privé** au module.
+Un vrai projet dépasse vite les quelques types de tes débuts : il faut du rangement et des frontières. C'est le rôle des modules.
+
+**Définition.** Un module (`mod`) organise le code et contrôle la visibilité. Par défaut, tout est **privé** au module : rien n'est visible de l'extérieur tant que tu ne l'as pas déclaré comme tel.
 
 ```rust
 // src/traits/mod.rs
@@ -977,7 +1030,7 @@ mod dynamic;
 | `pub(in crate::game)` | sous-arbre précis |
 | *(rien)* | module courant et descendants seulement |
 
-**Le prelude du projet** — raccourci d'imports (fichier créé vide en Phase 0, complété progressivement, version finale en Phase 4) :
+**Le prelude du projet** est un raccourci d'imports : un fichier créé vide en Phase 0, complété au fil des phases, et finalisé en Phase 4 :
 
 ```rust
 // src/prelude.rs
@@ -1004,7 +1057,9 @@ pub use crate::traits::{
 
 ### 3.11 Gestion d'erreurs
 
-**Définition.** Pas d'exceptions : une opération faillible retourne `Result<T, E>`. L'opérateur `?` propage l'erreur. `panic!` est réservé aux bugs (invariants violés), pas aux erreurs attendues.
+Et quand quelque chose échoue — un index invalide, un fichier absent ? Rust n'a pas d'exceptions : l'échec fait partie des types.
+
+**Définition.** Une opération faillible retourne `Result<T, E>` : soit `Ok(valeur)`, soit `Err(erreur)`. L'opérateur `?` propage l'erreur vers l'appelant, et `panic!` est réservé aux bugs (invariants violés), jamais aux erreurs attendues.
 
 ```rust
 // src/errors.rs — extrait ; définition canonique complète en §6.1
@@ -1081,15 +1136,17 @@ pub fn player_equip(player: &mut Player, index: usize) -> Result<String> {
 }
 ```
 
-> **Note** : `UseError`, `ParseError` et `SaveError` vivent aussi dans `errors.rs` (§6.1). Les erreurs de saisie (`ParseError`) sont imprimées par la boucle de jeu et ne remontent pas dans `GameError`. `UseError` est convertie en `InventoryError` par `#[from]` (puis en `GameError`), et `SaveError` directement en `GameError` ; `?` ne chaîne pas plusieurs conversions à lui seul.
+> **Note** : `UseError`, `ParseError` et `SaveError` vivent aussi dans `errors.rs` (§6.1). Les erreurs de saisie (`ParseError`) sont imprimées par la boucle de jeu et ne remontent pas dans `GameError`. `UseError` est convertie en `InventoryError` par `#[from]`, puis cette dernière en `GameError` ; `SaveError`, elle, devient directement une `GameError`. Garde en tête que `?` n'applique qu'une conversion à la fois.
 
-**Quand `panic!` ?** Uniquement pour les invariants impossibles (`unreachable!`, index hors bornes d'une constante, tests). `unwrap()`/`expect()` : acceptables en tests et prototypes, à éliminer du code de jeu.
+**Quand `panic!` ?** Uniquement pour des invariants impossibles : `unreachable!`, un index hors bornes d'une constante connue, ou un test. Quant à `unwrap()` et `expect()`, ils sont acceptables dans les tests et les prototypes, mais à éliminer du code de jeu.
 
 > **RUST BOOK** : ch. 9 (Error Handling).
 
 ### 3.12 Derive et traits standards
 
-**Définition.** `#[derive(...)]` génère du code à la compilation pour les traits standard.
+Tu as croisé des `#[derive(...)]` dans presque tous les exemples depuis le début du guide : voici ce qu'ils font.
+
+**Définition.** L'attribut `#[derive(...)]` demande au compilateur de générer, à la compilation, l'implémentation de certains traits standard. Le tableau ci-dessous récapitule les principaux.
 
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -1158,7 +1215,9 @@ let total = bonuses.into_iter().fold(StatBonus::default(), Add::add);
 
 ### 3.13 Interior mutability — et pourquoi on l'évite ici
 
-**Définition.** Permettre la mutation à travers `&self` via un contrôle **au runtime** : `Cell<T>`, `RefCell<T>`, `Mutex<T>`, `RwLock<T>`, atomes. Souvent combinés à `Rc`/`Arc` pour le partage.
+Il existe une échappatoire aux règles d'emprunt : muter des données à travers une simple référence partagée. Rust l'autorise, mais ce projet choisit de s'en passer — et cette fiche explique pourquoi.
+
+**Définition.** L'« interior mutability » permet la mutation à travers `&self`, grâce à un contrôle déplacé **au runtime** : `Cell<T>`, `RefCell<T>`, `Mutex<T>`, `RwLock<T>` ou des atomes. On les combine souvent à `Rc`/`Arc` pour partager la donnée.
 
 ```rust
 use std::cell::RefCell;
@@ -1178,16 +1237,18 @@ impl SharedLog {
 }
 ```
 
-**Pourquoi le projet ne l'utilise pas dans son cœur :**
-- `RefCell` déplace les erreurs d'emprunt du compile-time vers le runtime (panics).
-- Le jeu est mono-thread et structuré en propriétaires clairs (`Game` possède tout) → aucun besoin.
-- Les conflits d'emprunt se résolvent par **architecture** : champs disjoints, IDs, `split_at_mut`, passage de `&mut` ciblé.
+**Pourquoi le projet ne l'utilise pas dans son cœur.** Les trois raisons tiennent en une idée : une erreur détectée à la compilation vaut mieux qu'un panic à l'exécution.
+- `RefCell` déplace les erreurs d'emprunt de la compilation vers l'exécution : un conflit devient un panic.
+- Le jeu est mono-thread et structuré en propriétaires clairs (`Game` possède tout) : aucun besoin réel.
+- Les conflits d'emprunt se résolvent par **architecture** — champs disjoints, identifiants, `split_at_mut`, passage de `&mut` ciblé — plutôt que par un conteneur magique.
 
 **Règle** : `Rc<RefCell<T>>` est un dernier recours, pas un outil par défaut. Si le borrow checker bloque, c'est souvent le signe qu'une donnée devrait être possédée à un autre endroit.
 
 > **RUST BOOK** : ch. 15 (Smart Pointers), en particulier 15.4 et 15.5.
 
 ### 3.14 Récapitulatif : concept → fichier → exemple
+
+Pour te repérer dans le code du projet, ce tableau relie chaque concept à ses fichiers principaux et à l'exemple isolé qui le démontre :
 
 | Concept | Fichier(s) principal(aux) | Exemple isolé |
 |---------|---------------------------|---------------|
@@ -1209,7 +1270,11 @@ impl SharedLog {
 
 ## 4. Conception du jeu
 
+Cette section définit les règles du jeu lui-même : ce que le joueur peut faire, ce qu'il rencontre, et comment la partie se sauvegarde. Chaque règle correspond à du code réel ; les renvois pointent vers les spécifications détaillées de la section 6.
+
 ### 4.1 Boucle de gameplay
+
+Voici le cycle que vit le joueur, du lancement à la fin de partie :
 
 ```text
 ┌────────────────────────────────────────────────────────────┐
@@ -1235,17 +1300,19 @@ impl SharedLog {
 └────────────────────────────────────────────────────────────┘
 ```
 
-Déroulement d'un tour de jeu :
+Concrètement, chaque tour de jeu se déroule ainsi :
 
-1. Afficher le lieu, la description, les sorties, l'état du joueur (PV, niveau).
+1. Afficher le lieu, sa description, les sorties et l'état du joueur (PV, niveau).
 2. Lire une commande (`look`, `go nord`, `inventory`, `attack 0`, `use 1`…).
 3. Si un combat est en cours : exécuter l'action, puis les tours des ennemis.
 4. Sinon : exécuter la commande d'exploration (déplacement, discussion, examen).
 5. Émettre les `GameEvent` correspondants (lieu visité, objet ramassé, ennemi tué, PNJ abordé…).
 6. Mettre à jour les quêtes (`QuestLog::notify`) ; afficher les messages de progression et appliquer les récompenses des quêtes terminées.
-7. Vérifier les conditions de victoire/défaite (défaite ou quête principale terminée → fin de partie) ; sauvegarder si demandé.
+7. Vérifier les conditions de fin : la défaite ou la quête principale terminée met fin à la partie, et la partie se sauvegarde si le joueur l'a demandé.
 
 ### 4.2 Classes et statistiques
+
+Le joueur choisit sa classe à la création ; elle détermine ses statistiques de départ, sa chance de coup critique et son attaque spéciale :
 
 | Classe | PV | Attaque | Défense | Vitesse | Critique | Spéciale (tous les 3 tours) |
 |--------|----|---------|---------|---------|----------|------------------------------|
@@ -1253,12 +1320,14 @@ Déroulement d'un tour de jeu :
 | **Mage** | 80 | 8 | 4 | 10 | 5 % | *Boule de feu* : ignore la défense |
 | **Voleur** | 95 | 11 | 6 | 14 | 20 % | *Attaque sournoise* : coup critique garanti |
 
-- La **spéciale** utilise un simple cooldown (`special_cooldown: u32`), pas de mana — pour rester simple. `special_cooldown = 0` signifie « disponible ». Utiliser la spéciale le remet à 3 ; à la fin de chaque round, s'il est > 0, il diminue de 1. Il est remis à 0 au début de chaque combat (par `Game::maybe_start_combat`). Ainsi, une spéciale utilisée au tour 1 est de nouveau disponible au tour 4. Extension possible : points de mana.
-- La **fuite** est une action de combat avec un jet de dé (formule §4.4).
+- La **spéciale** ne consomme pas de mana, pour rester simple : un compteur de temps de recharge, `special_cooldown`, fait le travail. À 0, la spéciale est disponible. L'utiliser remet le compteur à 3 ; à la fin de chaque round, s'il est positif, il diminue de 1 ; au début de chaque combat, `Game::maybe_start_combat` le remet à 0. Concrètement, une spéciale utilisée au tour 1 redevient disponible au tour 4. Si tu veux aller plus loin, des points de mana sont une extension possible.
+- La **fuite** est une action de combat résolue par un jet de dé — sa formule est en §4.4.
 
 ### 4.3 Progression
 
-- XP requis pour passer du niveau `L` au niveau `L+1` : `100 × L` (donc 100 pour 1→2, 200 pour 2→3, 300 pour 3→4…). Le champ `player.xp` stocke la **progression dans le niveau courant** (toujours `< xp_to_next_level()`) : le gain est soustrait à chaque montée de niveau. L'XP totale historiques se reconstruit en additionnant les seuils, elle n'est pas stockée.
+Le joueur gagne de l'XP en vainquant des ennemis ; voici comment elle se convertit en niveaux.
+
+- Il faut `100 × L` XP pour passer du niveau `L` au niveau `L+1` : 100 pour passer au niveau 2, puis 200, puis 300… Le champ `player.xp` stocke uniquement la **progression dans le niveau courant** (toujours inférieure à `xp_to_next_level()`) : à chaque montée de niveau, le seuil atteint est soustrait. L'XP totale de toute la partie n'est donc pas stockée, mais tu peux la reconstruire en additionnant les seuils.
 - Gains par niveau :
 
 | Classe | PV max | Attaque | Défense | Vitesse |
@@ -1267,11 +1336,11 @@ Déroulement d'un tour de jeu :
 | Mage | +6 | +2 | +0 | +1 |
 | Voleur | +8 | +1 | +0 | +2 |
 
-- À chaque montée de niveau : PV restaurés au maximum (classique et lisible).
+- À chaque montée de niveau, les PV sont restaurés au maximum — un choix classique, qui garde le jeu lisible.
 
 ### 4.4 Combat
 
-**Formules (toutes documentées dans le code) :**
+**Formules de combat** (toutes documentées dans le code) :
 
 ```text
 initiative      = d20 + vitesse             (jet par participant, au début du combat)
@@ -1282,7 +1351,7 @@ fuite           = d100 ≤ clamp(40 + vitesse_joueur − vitesse_ennemi_max, 10,
                   où vitesse_ennemi_max = vitesse du plus rapide des ennemis vivants
 ```
 
-**Effet des spéciales (cooldown 3 tours, cf. §4.2) :**
+**Effet des spéciales (cooldown de 3 tours, voir §4.2) :**
 
 | Classe | Spéciale | Dégâts |
 |--------|----------|--------|
@@ -1294,18 +1363,18 @@ La spéciale cible le **premier ennemi vivant** (plus petit index de `Combat::en
 
 **Déroulement d'un round (`Combat::play_round`) :**
 
-1. **Initiative** : au début du combat (`Combat::new`), chaque participant lance `d20 + vitesse` (avec le RNG injecté). Le joueur agit en premier si son initiative est `≥ max(initiative_ennemis)` ; sinon **tous les ennemis agissent avant lui lors du premier round**. L'ordre entre ennemis est la vitesse décroissante (égalité : ordre du `Vec`). Les rounds suivants commencent toujours par le joueur.
-2. **Validation de l'action du joueur** (avant toute mutation) : `attack <n>` (index 0-based dans `Combat::enemies()`, morts compris : viser un mort donne `TargetDead`), `special`, `use <n>` (index 0-based dans l'inventaire), `flee`.
-   - Combat terminé → `CombatError::ActionUnavailable` ; joueur déjà mort → `CombatError::AttackerIncapacitated`.
-   - Cibler un index hors bornes → `CombatError::InvalidTarget`.
-   - Spéciale avec cooldown > 0 → `CombatError::ActionUnavailable`.
-   - `use <n>` : index hors bornes ou objet non consommable → `CombatError::Item(...)`.
-3. **Initiative au round 1** : si le joueur n'a pas gagné l'initiative, les ennemis vivants agissent **avant** lui. Si le joueur meurt pendant ce tour, le round s'arrête (`Defeat`) sans exécuter son action. Sinon son action validée est exécutée.
+1. **Initiative** : au début du combat (`Combat::new`), chaque participant lance `d20 + vitesse`, avec le RNG injecté. Le joueur agit en premier si son initiative atteint au moins celle du meilleur ennemi ; sinon **tous les ennemis agissent avant lui lors du premier round**. Entre ennemis, l'ordre suit la vitesse décroissante, à égalité près où l'ordre du `Vec` tranche. Les rounds suivants commencent toujours par le joueur.
+2. **Validation de l'action du joueur**, avant toute mutation : `attack <n>` désigne l'ennemi d'index `n` dans `Combat::enemies()` (index 0-based, morts compris : viser un mort donne `TargetDead`), `special` lance la spéciale, `use <n>` consomme l'objet d'index `n` de l'inventaire (index 0-based aussi), et `flee` tente la fuite. Les cas invalides produisent des erreurs explicites :
+   - un combat déjà terminé produit `CombatError::ActionUnavailable`, et un joueur déjà mort `CombatError::AttackerIncapacitated` ;
+   - cibler un index hors bornes produit `CombatError::InvalidTarget` ;
+   - une spéciale dont le cooldown est positif produit `CombatError::ActionUnavailable` ;
+   - `use <n>` avec un index hors bornes ou un objet non consommable produit `CombatError::Item(...)`.
+3. **Initiative au round 1** : si le joueur n'a pas gagné l'initiative, les ennemis vivants agissent **avant** lui. Si le joueur meurt pendant ce tour, le round s'arrête (`Defeat`) sans exécuter son action. Sinon, son action validée est exécutée.
 4. **Tours des ennemis vivants** (ordre de vitesse décroissante) : chacun attaque le joueur avec `resolve_attack` (critique possible à 5 %). Si le joueur meurt, les ennemis restants n'agissent pas.
-5. **Fin du round** : décrément du cooldown de spéciale s'il est > 0, vérification de fin (`Victory` si tous les ennemis sont morts, `Defeat` si le joueur est à 0 PV, `Fled` si la fuite a réussi). En cas de fuite réussie, les ennemis n'attaquent pas ce round.
-6. **Butin et XP** : gérés par `Game::after_combat` uniquement en cas de `Victory` (XP = somme des `xp_reward` des ennemis vaincus ; butin selon la table §4.8). Une fois le combat terminé, `Game` remet `combat = None`.
+5. **Fin du round** : le cooldown de spéciale décrémente s'il est positif, puis on vérifie la fin du combat — `Victory` si tous les ennemis sont morts, `Defeat` si le joueur est à 0 PV, `Fled` si la fuite a réussi. En cas de fuite réussie, les ennemis n'attaquent pas ce round.
+6. **Butin et XP** : gérés par `Game::after_combat`, uniquement en cas de `Victory` — l'XP vaut la somme des `xp_reward` des ennemis vaincus, et le butin suit la table §4.8. Une fois le combat terminé, `Game` remet `combat` à `None`.
 
-**Note d'architecture** : le combat **n'emprunte jamais le joueur en même temps que les ennemis**. `Combat` possède `Vec<Enemy>` et reçoit `&mut Player` + `&mut Dice<R>` à chaque action. Aucun `RefCell` nécessaire (cf. §3.13).
+**Note d'architecture** : le combat n'emprunte jamais le joueur en même temps que les ennemis. `Combat` possède le `Vec<Enemy>`, et reçoit à chaque action un `&mut Player` et un `&mut Dice<R>`. Aucun `RefCell` n'est nécessaire (voir §3.13).
 
 ### 4.5 Objets et équipement
 
@@ -1322,14 +1391,14 @@ La spéciale cible le **premier ennemi vivant** (plus petit index de `Combat::en
 | Clé de la crypte | Objet de quête | débloque l'accès aux Ruines depuis la Forêt | Butin garanti d'un gobelin vaincu en Forêt (si absente du sac) |
 | Lame de l'Aube | Arme (MainHand) | +18 ATQ | Récompense de la quête principale |
 
-**Slots d'équipement** : `MainHand`, `OffHand`, `Chest`, `Head`, `Feet`, `Amulet` (les slots `OffHand`, `Head`, `Feet` ne servent qu'aux extensions ; le MVP utilise `MainHand`, `Chest` et `Amulet`).
+**Slots d'équipement** : `MainHand`, `OffHand`, `Chest`, `Head`, `Feet` et `Amulet`. Les slots `OffHand`, `Head` et `Feet` ne servent qu'aux extensions ; le MVP n'utilise que `MainHand`, `Chest` et `Amulet`.
 
 **Règles :**
-- Un seul objet par slot ; équiper remplace l'ancien (qui retourne dans le sac).
-- L'inventaire a une capacité de 12 emplacements (`MAX_INVENTORY_CAPACITY`). Si le sac est plein, `InventoryError::Full` ; un butin ou une récompense non ajoutable est perdu avec un message clair.
+- Un seul objet par slot ; équiper remplace l'ancien, qui retourne dans le sac.
+- L'inventaire a une capacité de 12 emplacements (`MAX_INVENTORY_CAPACITY`). Un sac plein produit `InventoryError::Full` : un butin ou une récompense non ajoutable est perdu, avec un message clair.
 - Un consommable disparaît après usage.
-- Les bonus s'additionnent (`StatBonus` implémente `Add`) et s'appliquent aux stats **effectives** : attaque, défense, vitesse (`vitesse de base + bonus`) et PV max (`PV max de base + bonus`). Après un changement d'équipement, les PV courants sont bornés aux PV max effectifs (méthodes `Player::equip_item`, `Player::unequip_slot`).
-- Les noms d'objets comparés par le jeu (`"Potion de soin"`, `"Herbe de lune"`, `"Clé de la crypte"`) sont centralisés dans `items/mod.rs` en constantes (`POTION_NAME`, `MOON_HERB_NAME`, `CRYPT_KEY_NAME`) et importés par `game` pour éviter les fautes de frappe.
+- Les bonus s'additionnent (`StatBonus` implémente `Add`) et s'appliquent aux statistiques **effectives** : attaque, défense, vitesse et PV max valent leur valeur de base plus le bonus correspondant. Après un changement d'équipement, les PV courants sont bornés aux PV max effectifs — voir `Player::equip_item` et `Player::unequip_slot`.
+- Les noms d'objets comparés par le jeu — « Potion de soin », « Herbe de lune », « Clé de la crypte » — sont centralisés dans `items/mod.rs` sous forme de constantes (`POTION_NAME`, `MOON_HERB_NAME`, `CRYPT_KEY_NAME`), importées par `game` pour éviter les fautes de frappe.
 
 ### 4.6 Monde et exploration
 
@@ -1353,7 +1422,12 @@ Les sorties sont symétriques : chaque arête du cycle se parcourt dans les deux
 
 > Les six zones ont un identifiant `LocationId` explicite : Village = 1, Forêt = 2, Routes = 3, Ruines = 4, Cavernes = 5, Donjon = 6. Le verrou des Ruines est vérifié dans `Game` au moment de quitter **la Forêt vers l'Est** : sans `Clé de la crypte` dans l'inventaire, le déplacement est refusé avec un message (« La clé de la crypte est requise. ») et le joueur reste dans la Forêt. La clé n'est pas consommée. Les autres accès aux Ruines (par exemple depuis le Donjon) ne sont pas verrouillés.
 
-**Rencontres aléatoires** : à chaque entrée dans une zone non sûre, lancer `dice.percent(location.encounter_chance)` ; en cas de succès, choisir un ennemi au hasard parmi `location.enemies` (tirage uniforme avec un index `Dice::roll`) et démarrer un combat. Les ennemis utilisent les stats fixes de la table §4.8 (pas de scaling par niveau dans le MVP ; un scaling est une extension possible). Le Donjon ne fait **aucune** rencontre aléatoire (`encounter_chance = 0`, `enemies = []`) : entrer dans le Donjon alors que `boss_defeated == false` déclenche directement le combat contre le Dragon de cendre. Après sa victoire, `boss_defeated = true` est sauvegardé et le Donjon est vide aux entrées suivantes. Si le Dragon a été vaincu avant de parler à l'Ancien, le premier dialogue avec l'Ancien émet aussi `EnemyKilled(Dragon)` afin que l'objectif de la quête principale ne soit pas bloqué.
+**Rencontres aléatoires.** Chaque entrée dans une zone non sûre suit trois règles :
+1. un jet `dice.percent(location.encounter_chance)` décide si une rencontre se produit ;
+2. en cas de succès, un ennemi est tiré au hasard parmi `location.enemies` (tirage uniforme, via un index `Dice::roll`), et un combat démarre ;
+3. les ennemis utilisent les statistiques fixes de la table §4.8 — aucun ajustement selon le niveau du joueur dans le MVP ; un tel ajustement est une extension possible.
+
+Le Donjon fait exception : aucune rencontre aléatoire (`encounter_chance = 0`, `enemies = []`). Entrer dans le Donjon alors que `boss_defeated` est faux déclenche directement le combat contre le Dragon de cendre. Après la victoire, `boss_defeated` passe à vrai et est sauvegardé : le Donjon reste vide aux entrées suivantes. Enfin, si le Dragon a été vaincu avant de parler à l'Ancien, le premier dialogue avec l'Ancien émet aussi `EnemyKilled(Dragon)`, pour que l'objectif de la quête principale ne reste pas bloqué.
 
 **Soins gratuits** : entrer dans le Village soigne automatiquement le joueur au maximum (`Entity::heal` jusqu'à `max_hp()`), avec un message.
 
@@ -1376,7 +1450,7 @@ Les sorties sont symétriques : chaque arête du cycle se parcourt dans les deux
 | 1 | Tuer 5 gobelins | `Kill { kind: EnemyKind::Goblin, required: 5 }` | Arc court + 80 XP |
 
 **Déclenchement** :
-- En parlant à l'Ancien (Village, `NpcId(1)`) pour la première fois, `Game` ajoute la quête principale et la quête secondaire à `QuestLog` (état `InProgress`), puis émet `GameEvent::NpcTalked(NpcId(1))` : l'objectif `TalkTo` de la quête principale est validé immédiatement après l'ajout. Les dialogues suivants rappellent l'objectif courant sans redémarrer les quêtes.
+- En parlant à l'Ancien (Village, `NpcId(1)`) pour la première fois, `Game` ajoute la quête principale et la quête secondaire au journal `QuestLog`, dans l'état `InProgress`, puis émet `GameEvent::NpcTalked(NpcId(1))`. L'objectif `TalkTo` de la quête principale est donc validé immédiatement après l'ajout, et les dialogues suivants rappellent l'objectif courant sans redémarrer les quêtes.
 - La quête secondaire est donc active dès le premier dialogue avec l'Ancien (elle n'a qu'un seul objectif).
 - Les objectifs `Collect` comptent les **ramassages** (événements `ItemGained`) ; utiliser une Herbe de lune après l'avoir ramassée ne fait pas régresser la progression. Un objectif déjà complété n'est plus mis à jour.
 - Terminer la quête principale (tous ses objectifs complétés) déclenche la victoire : récompenses appliquées, message de félicitations, puis `Game::running = false`.
@@ -1434,7 +1508,7 @@ pub enum GameEvent {
 }
 ```
 
-> **Choix assumé** : les objectifs référencent des **IDs** (pas des `&Location`). Cela évite les lifetimes dans tout le jeu et rend la sauvegarde triviale. Les lifetimes sont enseignées dans `examples/05_lifetimes.rs` (§3.3). `GameEvent` est défini ici et ré-exporté par `game/mod.rs`.
+> **Choix assumé** : les objectifs référencent des **identifiants** (pas des `&Location`). Cela évite les lifetimes dans tout le jeu et rend la sauvegarde triviale — la variante avec références est montrée dans `examples/05_lifetimes.rs` (voir §3.3). `GameEvent` est défini ici et ré-exporté par `game/mod.rs`.
 
 ---
 
@@ -1449,7 +1523,13 @@ pub enum GameEvent {
 | Ogre | 90 | 15 | 7 | 6 | 70 | Cavernes | Cotte de mailles (100 %) |
 | Dragon de cendre | 200 | 20 | 10 | 10 | 250 | Donjon (boss) | Amulette du dragon (100 %) |
 
-**Règles de butin** : les butins garantis sont ajoutés sans jet de dés ; seuls les butins probabilistes (taux < 100 %) consomment un jet `Dice::percent`, dans l'ordre de la ligne. Pour un gobelin vaincu, la Clé de la crypte est ajoutée sans jet si `inventory.count_named(CRYPT_KEY_NAME) == 0` (elle tombe donc au premier gobelin tant que le joueur ne la possède pas ; si le sac est plein, elle est perdue comme tout autre butin). Si l'inventaire est plein, l'objet est perdu et `Game` affiche « Inventaire plein : {nom} perdu. ». Chaque objet ajouté émet `GameEvent::ItemGained(nom)` (pour les objectifs `Collect`). Le dragon rapporte aussi sa récompense de quête via `QuestRewards` quand la quête principale se termine.
+**Règles de butin.** Quatre règles suffisent à tout expliquer :
+1. les butins garantis sont ajoutés sans jet de dés ; seuls les butins probabilistes (taux inférieur à 100 %) consomment un jet `Dice::percent`, dans l'ordre de la ligne ;
+2. pour un gobelin vaincu, la Clé de la crypte est ajoutée sans jet si `inventory.count_named(CRYPT_KEY_NAME)` vaut 0 — elle tombe donc au premier gobelin tant que le joueur ne la possède pas, et se perd comme tout autre butin si le sac est plein ;
+3. un objet non ajoutable faute de place est perdu, et `Game` affiche « Inventaire plein : {nom} perdu. » ;
+4. chaque objet ajouté émet `GameEvent::ItemGained(nom)`, qui alimente les objectifs `Collect`.
+
+Enfin, le Dragon rapporte aussi sa récompense de quête via `QuestRewards`, quand la quête principale se termine.
 
 | PNJ | Emplacement | Rôle | Dialogue |
 |-----|-------------|------|----------|
@@ -1460,8 +1540,8 @@ pub enum GameEvent {
 ### 4.9 Sauvegarde
 
 - Format **JSON** lisible (`save.json`).
-- **Principe clé** : les trait objects (`Box<dyn Consumable>`) ne sont **pas** sérialisables. On sauvegarde des **données** (`ItemBlueprint`), pas du comportement ; au chargement, on reconstruit les objets avec `ItemBlueprint::instantiate()`.
-- Les types `LocationId`, `EquipmentSlot`, `CharacterClass`, `QuestId`, `QuestState` dérivent `serde::Serialize`/`Deserialize` (énumérations simples et newtypes) ; les objets runtime, jamais.
+- **Principe clé** : les trait objects (`Box<dyn Consumable>`) ne sont **pas** sérialisables. La sauvegarde stocke donc des **données** (`ItemBlueprint`), pas du comportement ; au chargement, le jeu reconstruit les objets avec `ItemBlueprint::instantiate()`.
+- Les types `LocationId`, `EquipmentSlot`, `CharacterClass`, `QuestId` et `QuestState` dérivent `serde::Serialize` et `serde::Deserialize` — ce sont des énumérations simples et des newtypes ; en revanche, les objets runtime ne les dérivent jamais.
 
 ```rust
 // Défini dans `traits/item.rs` (utilisé par le trait Item::blueprint).
@@ -1546,11 +1626,19 @@ Exemple de fichier de sauvegarde (forme exacte des DTO en §6.15) :
 }
 ```
 
-> `boss_defeated` mémorise la victoire contre le Dragon (cf. §4.6) ; sans ce drapeau, le boss réapparaîtrait à chaque entrée ou resterait inaccessible si la quête n'était pas encore commencée. Les stats de `PlayerSave` sont les **stats de base** du `Character` (celles de la classe + montées de niveau, **hors bonus d'équipement**). Au chargement, les objets équipés sont reconstruits depuis `equipped` et les bonus sont recalculés dynamiquement : aucun double comptage. `equipped` est un `BTreeMap<EquipmentSlot, ItemBlueprint>` : l'ordre des clés est déterministe et les clés d'énumération unité se sérialisent en chaînes JSON (`"MainHand"`). `quests[].objectives[].index` référence l'objectif dans la définition statique de la quête (`Quest::main_quest()` / `Quest::goblin_side_quest()`), ce qui permet de reconstruire la quête par son `id` sans sauvegarder le texte.
+> Trois choix méritent une explication :
+>
+> - **`boss_defeated`** mémorise la victoire contre le Dragon (voir §4.6) : sans ce drapeau, le boss réapparaîtrait à chaque entrée, ou resterait inaccessible si la quête n'était pas encore commencée.
+> - **Les stats de `PlayerSave` sont les stats de base** du `Character` — celles de la classe et des montées de niveau, hors bonus d'équipement. Au chargement, les objets équipés sont reconstruits depuis `equipped`, et les bonus sont recalculés dynamiquement : aucun double comptage.
+> - **`equipped` est un `BTreeMap<EquipmentSlot, ItemBlueprint>`** : l'ordre des clés est déterministe, et les clés d'énumération unité se sérialisent en chaînes JSON (`"MainHand"`).
+>
+> Enfin, `quests[].objectives[].index` référence l'objectif de même rang dans la définition statique de la quête (`Quest::main_quest()` ou `Quest::goblin_side_quest()`) : le jeu reconstruit la quête par son `id`, sans sauvegarder le texte.
 
 ---
 
 ### 4.10 Périmètre MVP vs extensions
+
+Pour finir, une frontière claire : ce que le MVP couvre, et ce que tu pourrais ajouter ensuite.
 
 **MVP (phases 0–5) :**
 - 3 classes, 6 zones, 5 ennemis + 1 boss (Dragon de cendre) ;
@@ -1573,7 +1661,11 @@ Exemple de fichier de sauvegarde (forme exacte des DTO en §6.15) :
 
 ## 5. Architecture du projet
 
+Cette section montre où vit chaque chose : l'arborescence des fichiers, les dépendances entre modules, le rôle de chaque fichier, et les dix décisions d'architecture qui tiennent le projet debout.
+
 ### 5.1 Arborescence
+
+À la fin du projet, tes fichiers sont organisés ainsi :
 
 ```text
 example/
@@ -1623,6 +1715,8 @@ example/
 
 ### 5.2 Graphe de dépendances (conceptuel)
 
+Voici qui dépend de qui, vu de haut :
+
 ```text
                         ┌────────────┐
                         │  main.rs   │  (binaire mince)
@@ -1648,13 +1742,15 @@ example/
               └──────────┘
 ```
 
-**Règle de dépendance** : `errors` ne dépend d'aucun autre module du crate (il ne référence que des entiers pour `QuestError::Unknown(u32)` et les erreurs elles-mêmes). `traits` dépend d'`errors` ; `items` dépend de `traits` ; `game` et `systems` orchestrent le tout ; `main` ne fait que lancer.
+**Règle de dépendance.** `errors` ne dépend d'aucun autre module du crate — il ne référence que des entiers (pour `QuestError::Unknown(u32)`) et les erreurs elles-mêmes. Ensuite, chaque étage s'appuie sur le précédent : `traits` dépend d'`errors`, `items` dépend de `traits`, `game` et `systems` orchestrent le tout, et `main` ne fait que lancer.
 
-> **Nuance importante (cycles de modules)** : à l'intérieur d'un même crate, Rust autorise les références circulaires entre **modules** (`systems/input.rs` importe `Direction` depuis `game::world`, `systems/save.rs` utilise `Game`, `game/mod.rs` appelle `systems`, `traits/item.rs` définit `ItemBlueprint` que `items/mod.rs` instancie). Seuls les cycles entre **crates** sont interdits par Cargo. Le graphe ci-dessus montre les flux conceptuels ; les allers-retours `game ↔ systems` et `traits ↔ items` sont normaux et n'empêchent pas la compilation. Les ADR visent à éviter les cycles de **responsabilités**, pas les imports entre modules d'un même crate.
+> **Nuance importante — cycles de modules.** À l'intérieur d'un même crate, Rust autorise les références circulaires entre **modules**. C'est bien ce qui se passe ici : `systems/input.rs` importe `Direction` depuis `game::world`, `systems/save.rs` utilise `Game`, `game/mod.rs` appelle `systems`, et `traits/item.rs` définit `ItemBlueprint` que `items/mod.rs` instancie. Seuls les cycles entre **crates** sont interdits par Cargo. Le graphe ci-dessus montre donc les flux conceptuels : les allers-retours `game ↔ systems` et `traits ↔ items` sont normaux et n'empêchent pas la compilation. Les décisions ci-dessous (ADR) visent à éviter les cycles de **responsabilités**, pas les imports entre modules d'un même crate.
 
 ---
 
 ### 5.3 Rôle de chaque fichier
+
+Ce tableau est ta carte de navigation dans le code : pour chaque fichier, son rôle et les concepts qu'il illustre.
 
 | Fichier | Rôle | Concepts majeurs |
 |---------|------|------------------|
@@ -1688,6 +1784,8 @@ example/
 
 ### 5.4 Décisions d'architecture (ADR condensés)
 
+Un ADR (Architecture Decision Record) consigne une décision technique, sa justification et l'alternative rejetée — pour se souvenir du pourquoi, pas seulement du quoi. Voici les dix qui structurent le projet :
+
 | # | Décision | Justification | Alternative rejetée |
 |---|----------|---------------|---------------------|
 | AD-1 | **Composition** (`Player { character, … }`) | pas d'héritage en Rust ; délégation explicite | trait `Character` + downcast |
@@ -1705,11 +1803,11 @@ example/
 
 ## 6. Spécifications des modules
 
-> Cette section décrit l'API **publique** de chaque module et les choix d'implémentation. Le code final sera encore plus commenté ; les extraits ci-dessous sont la référence de conception.
+> Cette section décrit l'API **publique** de chaque module et les choix d'implémentation, module par module. Les extraits de code ci-dessous sont la référence de conception ; le code final du dépôt en est la version commentée et testée. Pour chaque module, tu trouveras sa responsabilité, ses types publics, et les règles à respecter.
 
 ### 6.1 `errors.rs`
 
-**Responsabilité** : toutes les erreurs du jeu, agrégées par `GameError`, et l'alias `Result<T>`.
+**Responsabilité.** Ce fichier centralise toutes les erreurs du jeu : les erreurs spécifiques à chaque système (`CombatError`, `InventoryError`…), l'erreur agrégée `GameError` qui les englobe, et l'alias `Result<T>`.
 
 ```rust
 //! Erreurs du jeu et alias `Result`.
@@ -1805,7 +1903,7 @@ pub enum SaveError {
 }
 ```
 
-**Tests** : conversion `?` d'une erreur interne vers `GameError` (`InventoryError`, `SaveError`) et de `UseError` vers `InventoryError` ; messages `Display` corrects ; `ParseError` n'est pas dans `GameError` (géré dans la boucle).
+**Tests.** Trois familles de tests couvrent ce fichier : la conversion par `?` d'une erreur interne vers `GameError` (`InventoryError`, `SaveError`) et de `UseError` vers `InventoryError` ; l'exactitude des messages `Display` en français ; et le fait que `ParseError` n'appartient pas à `GameError` — la boucle de jeu l'affiche elle-même, sans la propager.
 
 ### 6.2 `traits/entity.rs`
 
@@ -1852,7 +1950,7 @@ pub trait Entity {
 }
 ```
 
-**Points pédagogiques** : méthode par défaut, `&mut self`, séquencement des emprunts (NLL).
+**Points pédagogiques.** Ce trait illustre trois choses : les méthodes par défaut (`is_alive`, `take_damage`, `heal`), l'emprunt mutable (`&mut self`), et le séquencement des emprunts dans `heal` — l'emprunt partagé de `max_hp()` est terminé avant que l'emprunt mutable ne commence, ce que Rust appelle NLL (Non-Lexical Lifetimes : un emprunt meurt à sa dernière utilisation, pas à la fin du bloc).
 
 ### 6.3 `traits/combatant.rs`
 
@@ -1977,9 +2075,9 @@ pub enum ItemBlueprint {
 }
 ```
 
-**Pourquoi `on_equip(&self, owner_name: &str) -> String` et pas `&mut dyn Entity` ?** Parce que l'inventaire est **dans** le joueur : passer `&mut player` pendant que `player.inventory` est emprunté serait un conflit. Le nom suffit pour les messages ; **les hooks ne doivent jamais imprimer eux-mêmes** (sinon ils écrivent sur la vraie stdout et cassent l'I/O injectée, AD-5) : ils retournent le texte, que `Inventory`/`Game` affiche via `Write`. (Alternative : emprunts disjoints d'un `Character` — montré en exercice.)
+**Pourquoi `on_equip(&self, owner_name: &str) -> String` et pas `&mut dyn Entity` ?** Parce que l'inventaire est **dans** le joueur : passer un `&mut player` pendant que `player.inventory` est emprunté créerait un conflit d'emprunt. Le nom en paramètre suffit pour les messages. Surtout, **les hooks ne doivent jamais imprimer eux-mêmes** : ils écriraient sur la vraie sortie standard et casseraient l'I/O injectée (décision AD-5). Ils retournent donc le texte, que `Inventory` ou `Game` affiche via `Write`. Une alternative existe — des emprunts disjoints d'un `Character` — et fait l'objet d'un exercice.
 
-**Où vit `ItemBlueprint` ?** Défini ici avec `EquipmentSlot`/`StatBonus` (les DTO sont des types simples) et instancié dans `items/mod.rs` (qui connaît les types concrets `Weapon`, `Armor`, etc.). `traits` et `items` se référencent donc mutuellement à l'intérieur du crate : c'est légal en Rust (cf. §5.2).
+**Où vit `ItemBlueprint` ?** Il est défini ici, à côté d'`EquipmentSlot` et `StatBonus` (les DTO sont des types simples), et instancié dans `items/mod.rs`, qui connaît les types concrets `Weapon`, `Armor` et autres. `traits` et `items` se référencent donc mutuellement à l'intérieur du crate : c'est légal en Rust (voir §5.2).
 
 ### 6.5 `traits/dynamic.rs`
 
@@ -2143,7 +2241,7 @@ impl Equippable for Weapon {
 }
 ```
 
-**Autres fichiers** (même patron, en-têtes `//!` et commentaires inclus ; tous les types concrets — `Weapon` inclus — dérivent `#[derive(Debug, Clone, PartialEq, Eq)]`, ce qui rend notamment `potion.clone()` valide en §3.1) :
+**Autres fichiers.** `armor.rs`, `amulet.rs`, `consumable.rs` et `quest_item.rs` suivent le même patron, en-têtes `//!` et commentaires inclus. Tous les types concrets dérivent `#[derive(Debug, Clone, PartialEq, Eq)]` — c'est ce qui rend `potion.clone()` valide dans l'exemple de §3.1 :
 
 - `armor.rs` (`//! Armure équipable (slot Chest).`) : `Armor { name, defense, description }`, `Armor::new(name, defense)`, `slot() = EquipmentSlot::Chest`, bonus `{ defense, ..Default::default() }`, blueprint `ItemBlueprint::Armor`.
 - `amulet.rs` (`//! Amulette équipable (slot Amulet).`) : `Amulet { name, attack, defense, max_hp, description }`, `Amulet::new(name, attack, defense, max_hp)`, `slot() = EquipmentSlot::Amulet`, bonus `{ attack, defense, max_hp, ..Default::default() }`, blueprint `ItemBlueprint::Amulet`.
@@ -2159,7 +2257,7 @@ impl Equippable for Weapon {
   (Un nom comme « Herbe de lune » est simplement une `Potion::new(MOON_HERB_NAME, 10)`.)
 - `quest_item.rs` (`//! Objet de quête non consommable.`) : `QuestItem { name, description }`, `QuestItem::new(name, description)`, impl `Item` (nom, description, blueprint `Quest`) — pas de trait `Consumable`/`Equippable`.
 
-**Point d'attention** : `Item` exige `blueprint(&self) -> ItemBlueprint` ; chaque type concret fournit son variant, `InventoryItem` délègue. C'est ce qui rend possible `SaveData` sans `Any` ni downcast (cf. §3.11/§4.9).
+**Point d'attention.** Le trait `Item` exige `blueprint(&self) -> ItemBlueprint` : chaque type concret fournit son variant, et `InventoryItem` délègue. C'est ce qui rend possible `SaveData` sans `Any` ni downcast (voir §3.11 et §4.9).
 
 ### 6.7 `game/entity.rs`
 
@@ -2443,10 +2541,10 @@ impl Combatant for Enemy {
 ```
 
 **Points clés** :
-- `Character::new` prend désormais `max_hp` en second paramètre (plus de 100 codé en dur, qui contredisait les tables §4.2/§4.8).
+- `Character::new` prend `max_hp` en second paramètre : les statistiques de départ ne sont codées en dur nulle part ailleurs que dans les tables §4.2 et §4.8.
 - `Enemy` implémente `Entity` et `Combatant` par délégation, comme `Player` ; `Npc` n'a pas de PV et n'implémente pas `Entity`.
 - Les stats **effectives** du joueur incluent `inventory.total_bonus()` : attaque, défense, **vitesse** et **PV max** (`Entity::max_hp`). Les changements d'équipement passent par `Player::equip_item` / `Player::unequip_slot` pour reborner `hp`.
-- `xp` est un reste dans le niveau courant (cf. §4.3) ; `gain_xp` utilise `saturating_add`.
+- `xp` stocke le reste dans le niveau courant (voir §4.3), et `gain_xp` utilise `saturating_add` pour ne jamais déborder.
 - `Player::use_item` résout le conflit d'emprunt « inventaire dans le joueur » en retirant l'objet avant d'appliquer son effet ; `Inventory` n'a donc pas besoin de méthode `consume`.
 
 ### 6.8 `game/inventory.rs`
@@ -2597,10 +2695,10 @@ impl Inventory {
 ```
 
 **Notes** :
-- `BTreeMap` remplace `HashMap` pour l'équipement : itérations et sérialisation JSON déterministes (cf. §9.6).
-- On n'appelle plus `println!` dans `equip`/`unequip` : les hooks retournent un message, l'affichage est fait par `Game` via `Write`.
-- `Inventory::consume` a été supprimé : la consommation vit dans `Player::use_item` (§6.7) pour éviter d'emprunter `player.inventory` et `player` simultanément.
-- Le premier test de la Phase 3 (`inventaire plein → Full`) s'applique maintenant dès la Phase 2.
+- L'équipement utilise `BTreeMap` plutôt que `HashMap` : les itérations et la sérialisation JSON sont déterministes (voir §9.6).
+- `equip` et `unequip` n'appellent jamais `println!` : les hooks retournent un message, et l'affichage est fait par `Game` via `Write`.
+- Il n'existe pas de méthode `Inventory::consume` : la consommation vit dans `Player::use_item` (§6.7), pour éviter d'emprunter `player.inventory` et `player` en même temps.
+- Le test « inventaire plein → `InventoryError::Full` » se justifie dès la Phase 2, même s'il ne devient critique qu'avec le butin de la Phase 3.
 
 ### 6.9 `game/combat.rs`
 
@@ -2753,10 +2851,10 @@ fn special_damage(player: &Player, target: &Enemy) -> u32 {
 ```
 
 **Points clés** :
-- **RNG injecté** : `Dice<R>` est passé à `Combat::new`, `play_round` et `enemies_act`. Plus aucun `rand::rng()` global : les tests utilisent `Dice::new(StdRng::seed_from_u64(42))`.
-- **Initiatives** : `player_first` est réellement utilisé au round 1 ; sinon le booléen ne servait à rien.
+- **RNG injecté** : `Dice<R>` est passé à `Combat::new`, `play_round` et `enemies_act` ; pas de `rand::rng()` global, et les tests utilisent `Dice::new(StdRng::seed_from_u64(42))`.
+- **Initiatives** : `player_first` est utilisé au round 1 pour décider qui agit en premier.
 - **Spéciales** : formules explicites dans `special_damage` ; cooldown initialisé à 0 par `Game::maybe_start_combat` (`Player::reset_special_cooldown`), mis à 3 à l'usage, décrémenté en fin de round.
-- **Ciblage** : index 0-based dans `self.enemies` (morts compris → `TargetDead`), bornes vérifiées avant mutation. `UseItem(i)` correspond à l'index 0-based du sac.
+- **Ciblage** : index 0-based dans `self.enemies`, morts compris (viser un mort donne `TargetDead`), bornes vérifiées avant toute mutation. `UseItem(i)` désigne l'index 0-based du sac.
 - **Borrows** : `enemy = &mut self.enemies[index]` et `player: &mut Player` sont deux valeurs distinctes ; `resolve_attack(dice, enemy, player)` emprunte `enemy` comme `&dyn Combatant` et `player` comme `&mut dyn Combatant` sans conflit (champs/paramètres distincts).
 - `play_round` est laissé en squelette dans la spec : la Phase 3 l'implémente en suivant les 7 étapes documentées.
 
@@ -3059,10 +3157,10 @@ impl Objective {
 
 **Points clés** :
 - `QuestLog::notify` retourne un `QuestUpdate` avec les messages **et** les récompenses des quêtes qui viennent d'être terminées ; c'est `Game` qui applique XP/objets et détecte la fin de la quête principale. `QuestLog` ne connaît pas `Player`.
-- `apply` ignore un objectif déjà complété et borne `current` à `required` (fini le comptage infini des `Collect`). `Collect` compte des **ramassages** (événements `ItemGained`), pas le contenu courant du sac : consommer l'herbe ne fait pas régresser l'objectif.
+- `apply` ignore un objectif déjà complété et borne `current` à `required`, ce qui empêche tout comptage infini. `Collect` compte des **ramassages** (événements `ItemGained`), pas le contenu courant du sac : consommer l'herbe ne fait pas régresser l'objectif.
 - `progress_fraction` / `progress_ratio` donnent la formule testable : 3 gobelins sur 5 → `0.60`.
 - `Quest::from_id` et `QuestLog::all`/`find` préparent la sauvegarde (reconstruction par identifiant et index d'objectif).
-- `QuestState::Failed` a été retiré (jamais utilisé) ; une extension pourra le réintroduire.
+- Il n'existe pas d'état `Failed` : aucune quête du MVP ne peut échouer ; une extension pourra le réintroduire.
 
 ### 6.11 `game/world.rs`
 
@@ -3145,7 +3243,7 @@ impl World {
 }
 ```
 
-**Table de vérité de `World::starter`** (à répercuter dans les tests) :
+**Table de référence de `World::starter`** — à répercuter telle quelle dans les tests :
 
 | `LocationId` | Nom | Sorties | `encounter_chance` | `enemies` | PNJ |
 |--------------|-----|---------|--------------------|-----------|-----|
@@ -3315,11 +3413,12 @@ impl Default for Game {
   - `Inventory` : titre « Inventaire », liste numérotée 0-based des objets du sac et section « Équipement » (slots via `Display` d'`EquipmentSlot`, objets équipés ou « — »).
   - `Quest` : journal (titre, état, objectifs, progression via `progress_ratio`) ou message si aucune quête.
   - `Go(dir)` : résoudre `world.exit_target(current_location, dir)` (sinon « Aucune sortie dans cette direction. ») ; si `current_location == LocationId(2)` et `cible == LocationId(4)` (Forêt → Ruines) et `inventory.count_named(CRYPT_KEY_NAME) == 0` : afficher « La clé de la crypte est requise. » et rester sur place (clé non consommée) ; sinon `enter_location(cible, out)`.
-  - `Talk(nom)` : trouver un PNJ **présent dans le lieu courant** (`location.npcs` croisé avec `world.find_npc_by_name`) ; absent/inconnu → message. Afficher son dialogue, puis émettre `NpcTalked(npc_id)` via `notify_quests`. Cas particulier Ancien (`NpcId(1)`) : s'il n'y a pas encore de quête principale dans le journal (`quests.find(QuestId(1)).is_err()`), c'est le **premier dialogue** : appeler `quests.start(Quest::main_quest())` et `quests.start(Quest::goblin_side_quest())` (un `QuestError::AlreadyCompleted` éventuel est ignoré sans interrompre le dialogue) **avant** `NpcTalked` ; si `boss_defeated` est déjà vrai à ce premier dialogue, émettre aussi `EnemyKilled(EnemyKind::Dragon)` (après `NpcTalked`) pour valider l'objectif « Vaincre le Dragon ». Copier les informations utiles du PNJ (`id`, dialogue) ou limiter la portée de l'emprunt sur `self.world` avant de muter `self.quests`/`self.player` (sinon E0502).
+  - `Talk(nom)` : trouver un PNJ **présent dans le lieu courant** (`location.npcs` croisé avec `world.find_npc_by_name`) ; absent ou inconnu → simple message. Si le PNJ existe, afficher son dialogue, puis émettre `NpcTalked(npc_id)` via `notify_quests`.
+  - **Cas particulier de l'Ancien (`NpcId(1)`)** : s'il n'y a pas encore de quête principale dans le journal (`quests.find(QuestId(1)).is_err()`), c'est le **premier dialogue**. Dans ce cas, appeler `quests.start(Quest::main_quest())` puis `quests.start(Quest::goblin_side_quest())` **avant** d'émettre `NpcTalked` — un `QuestError::AlreadyCompleted` éventuel est ignoré sans interrompre le dialogue. Si `boss_defeated` est déjà vrai à ce premier dialogue, émettre aussi `EnemyKilled(EnemyKind::Dragon)`, après `NpcTalked`, pour valider l'objectif « Vaincre le Dragon ». Dans tous les cas, copier les informations utiles du PNJ (`id`, dialogue) ou limiter la portée de l'emprunt sur `self.world` avant de muter `self.quests` ou `self.player` — sinon E0502.
   - `Use(i)` : `player.use_item(i)` ; `Equip(i)` : `player.equip_item(i)` ; `Unequip(slot)` : `player.unequip_slot(slot)` ; afficher le message ou `⚠️ {erreur}` sans terminer la partie.
   - `Attack` / `Special` / `Flee` hors combat : « Pas de combat en cours. ».
   - `Help` : liste des commandes ; `Save` : `save::save(self, Path::new(save::SAVE_PATH))?` puis message de confirmation (les erreurs d'E/S, serde ou sauvegarde remontent) ; `Quit` : `running = false` (déjà traité en tête).
-- **`enter_location`** : si `id == LocationId(6)` et `!boss_defeated`, combat immédiat contre `Enemy::new(EnemyKind::Dragon)` sans tirage aléatoire ; sinon, si `encounter_chance > 0`, `dice.percent(chance)` puis en cas de succès index `dice.roll(enemies.len() as u32) as usize - 1` (rien si `enemies` est vide ou chance nulle). Après une victoire sur le Dragon, `after_combat` met `boss_defeated = true`.
+- **`enter_location`** : si `id == LocationId(6)` et `!boss_defeated`, déclencher un combat immédiat contre `Enemy::new(EnemyKind::Dragon)`, sans tirage aléatoire. Sinon, si `encounter_chance > 0`, tirer `dice.percent(chance)` ; en cas de succès, choisir l'ennemi d'index `dice.roll(enemies.len() as u32) as usize - 1` (rien si `enemies` est vide ou si la chance est nulle). Après une victoire sur le Dragon, `after_combat` met `boss_defeated` à vrai.
 
 > **CONCEPT** : `&mut impl Write` passé en paramètre à chaque helper — pas de stockage d'une référence dans `Game`, donc pas de lifetime à gérer. Le paramètre `reader` évite aussi de masquer le module `input` (`crate::systems::input::parse`).
 
@@ -3367,7 +3466,7 @@ let mut dice = Dice::new(StdRng::seed_from_u64(42));
 assert!((1..=20).contains(&dice.d20()));
 ```
 
-> **CONCEPT** : `Dice<R: Rng>` est générique (monomorphisé) ; `Game` l'instancie avec `Dice<StdRng>` : `StdRng::from_os_rng()` en production, `StdRng::seed_from_u64(42)` dans les tests (cf. §9.3). Chaque méthode prend `&mut self` car elle consomme le générateur.
+> **CONCEPT** : `Dice<R: Rng>` est générique (monomorphisé) ; `Game` l'instancie avec `Dice<StdRng>` : `StdRng::from_os_rng()` en production, `StdRng::seed_from_u64(42)` dans les tests (voir §9.3). Chaque méthode prend `&mut self` car elle consomme le générateur.
 
 ### 6.14 `systems/input.rs`
 
@@ -3439,14 +3538,14 @@ impl FromStr for EquipmentSlot {
 | `quit`, `quitter` | `Command::Quit` |
 
 **Spécifications de parsing :**
-- `parse("")` et `parse("   ")` → `Err(ParseError::Empty)`. `parse(raw)` fait le `trim` elle-même.
+- `parse("")` et `parse("   ")` produisent `Err(ParseError::Empty)` ; `parse(raw)` effectue elle-même le `trim`.
 - Mots-clés et noms de PNJ : insensibles à la casse et aux accents courants (normalisation simple : minuscules + remplacement des accents usuels `é/è/ê/à/ç…`). Les noms de PNJ sont normalisés de la même façon avant `World::find_npc_by_name` (ou comparaison insensible à la casse si les noms sont ASCII).
 - **Indices 0-based** partout (`attack 0` vise le premier ennemi, `use 0` le premier objet du sac) ; l'affichage de `render`/`inventory` doit montrer ces index.
-- Argument numérique manquant → `MissingArgument` ; non numérique ou négatif → `InvalidArgument`.
-- `Command::Talk` attend un nom (le reste de la ligne, espaces éventuels autour supprimés) ; vide → `MissingArgument`.
+- Un argument numérique manquant produit `MissingArgument` ; un argument non numérique ou négatif produit `InvalidArgument`.
+- `Command::Talk` attend un nom — le reste de la ligne, espaces éventuels autour supprimés ; un nom vide produit `MissingArgument`.
 - `ParseError` vit dans `errors.rs` (§6.1) ; `parse` renvoie `std::result::Result` explicite car `errors::Result<T>` est l'alias à un paramètre de `GameError`.
 
-> **Note** : `FromStr for Direction` implémente un trait standard pour un type défini dans `game::world` ; c'est autorisé dans le même crate (orphan rule satisfaite par le type local). Le module `systems::input` importe donc `game::world` (cycle de modules légal, cf. §5.2).
+> **Note** : `FromStr for Direction` implémente un trait standard pour un type défini dans `game::world` ; c'est autorisé dans le même crate (orphan rule satisfaite par le type local). Le module `systems::input` importe donc `game::world` (cycle de modules légal, voir §5.2).
 
 ### 6.15 `systems/save.rs`
 
@@ -3552,7 +3651,7 @@ pub fn load(path: &Path) -> Result<SaveData> {
 - `equipped` est un `BTreeMap<EquipmentSlot, ItemBlueprint>` : en JSON, les clés deviennent des chaînes (`"MainHand"`, `"Chest"`, `"Amulet"`), ordre déterministe.
 - `load` valide la version via `validate_version` : `version > SAVE_VERSION` → `SaveError::UnsupportedVersion(v)`, converti en `GameError::Save` par `#[from]`.
 - `SaveError::InvalidData(String)` couvre les incohérences de contenu (lieu inconnu, quête inconnue, index d'objectif hors bornes, objet non équipable dans `equipped`, inventaire trop grand, slot incohérent) ; les erreurs d'`Inventory::restore` sont converties en `InvalidData` pour rester dans `GameError::Save`.
-- Les traits objects ne sont jamais sérialisés : `ItemBlueprint` (cf. §6.4/§6.6) est le seul DTO d'objet.
+- Les traits objects ne sont jamais sérialisés : `ItemBlueprint` (voir §6.4 et §6.6) est le seul DTO d'objet.
 - **Aucun double comptage** : `PlayerSave` ne stocke que les stats de base ; l'équipement reconstruit fournit les bonus via `Inventory::total_bonus()`. Les PV courants sont re-bornés à `max_hp()` effectif au chargement.
 - `Game::to_save`/`from_save` sont publics : les tests Phase 5 peuvent faire un aller-retour `Game → SaveData → Game → SaveData` et comparer (`SaveData: PartialEq`).
 
@@ -3631,6 +3730,8 @@ cargo run --example 04_generics_vs_dyn
 Chaque exemple fait 60 à 120 lignes, entièrement commentées, et se termine par un `println!` récapitulatif.
 
 ### 7.2 Contenu des exemples
+
+Chaque exemple vise un concept précis ; la colonne « À observer » dit où regarder :
 
 | Fichier | Démontre | À observer |
 |---------|----------|------------|
@@ -3714,7 +3815,9 @@ fn main() {
 
 ## 8. Plan d'implémentation
 
-> Chaque phase se termine par : `cargo check`, `cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check`.
+Le projet se construit en six phases, chacune livrant quelque chose de compilable et de testable. Pour chaque phase, tu trouveras l'objectif, les fichiers à créer, les concepts mis en œuvre, les tests attendus et un critère d'acceptation.
+
+> **Rituel de fin de phase** : une phase n'est terminée que si ces quatre commandes passent sans erreur — `cargo check`, `cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check`.
 
 ### Phase 0 — Mise en place (15 min)
 
@@ -3777,7 +3880,7 @@ fn main() {
 
 **Critère d'acceptation** : on peut créer un joueur, lui donner une arme, simuler un level-up et un soin.
 
-### Phase 3 — Systèmes de jeu (4–6 h) — combat, quêtes, monde
+### Phase 3 — Systèmes de jeu (4–6 h)
 
 **Objectif** : combat, quêtes et monde.
 
@@ -3817,10 +3920,7 @@ fn main() {
 **Tests** :
 - `parse("go nord")` → `Ok(Command::Go(Direction::North))` ;
 - `parse("")` → `Err(ParseError::Empty)` ;
-- scénario scripté `look
-inventory
-quit
-` avec `Game::new_seeded(42)` → la sortie contient « Village », « Inventaire », « Épée rouillée », « Potion de soin » (cf. §9.4).
+- scénario scripté `look` puis `inventory` puis `quit`, avec `Game::new_seeded(42)` : la sortie contient « Village », « Inventaire », « Épée rouillée » et « Potion de soin » (voir §9.4).
 
 **Critère d'acceptation** : partie jouable de bout en bout, gagnable.
 
