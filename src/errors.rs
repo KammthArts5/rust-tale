@@ -44,7 +44,7 @@ pub enum GameError {
 /// Alias local : `Result<T>` = `Result<T, GameError>`.
 ///
 /// WARNING: `Result<A, B>` (deux paramètres) ne doit pas être écrit dans un
-/// module qui a importé cet alias ; utilisez `std::result::Result<A, B>`.
+/// module qui a importé cet alias ; utilise `std::result::Result<A, B>`.
 pub type Result<T> = std::result::Result<T, GameError>;
 
 /// Erreur rencontrée lors de la résolution d'une action de combat.

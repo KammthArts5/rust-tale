@@ -9,8 +9,8 @@
 //! précis ; on perdrait les variantes testables de `SaveError`.
 //! WARNING: `unwrap()` est réservé aux tests et aux invariants démontrés ; ici
 //! chaque échec passe par `?` ou `match` pour rester récupérable.
-//! EXERCICE: ajoutez un variant `SaveError::Corrupt(String)` et propagez-le
-//! depuis une validation de version négative, puis affichez-le en français.
+//! EXERCICE: ajoute un variant `SaveError::Corrupt(String)` et propage-le
+//! depuis une validation de version négative, puis affiche-le en français.
 //! RUST BOOK: ch. 9 (Error Handling), en particulier 9.2 et 9.3 (`?`).
 
 use rust_tale::errors::{GameError, InventoryError, Result, SaveError};

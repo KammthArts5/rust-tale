@@ -8,8 +8,8 @@
 //! collections hétérogènes et duplique le code par type.
 //! WARNING: `dyn Fighter` impose l'object safety : pas de méthode générique
 //! ni de `Self` par valeur dans le trait (sinon erreur E0038).
-//! EXERCICE: ajoutez `fn compare<T: Fighter>(&self, other: &T)` au trait et
-//! constatez E0038, puis remplacez `T` par `&dyn Fighter`.
+//! EXERCICE: ajoute `fn compare<T: Fighter>(&self, other: &T)` au trait et
+//! constate E0038, puis remplace `T` par `&dyn Fighter`.
 //! RUST BOOK: ch. 10.1 (Generics), ch. 10.2 (Traits) et ch. 17.2 (dyn).
 
 trait Fighter {

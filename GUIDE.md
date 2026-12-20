@@ -94,7 +94,7 @@ Dans tout le code de ce projet, tu rencontreras les mêmes marqueurs de commenta
 | `///` | Documentation rustdoc (visible via `cargo doc`) |
 | `//!` | Documentation du module (en tête de fichier) |
 
-Voici un trait commenté selon ces conventions :
+Voici un trait commenté selon ces conventions. Ce trait complet sert à montrer les marqueurs ; sa syntaxe (`trait`, méthode par défaut, `&self`) est expliquée en §3.7.
 
 ```rust
 /// Trait de base pour toute entité du jeu.
@@ -183,17 +183,17 @@ rustc --version    # >= 1.85 (édition 2024) ; 1.86 recommandé
 cargo --version
 ```
 
-> **Note de version** : l'édition 2024 de Rust exige rustc ≥ 1.85. Deux API utilisées comme exemples dans ce guide, `get_disjoint_mut` (emprunter en même temps plusieurs tranches disjointes d'un tableau) et l'upcasting `dyn` (convertir un `&dyn SousTrait` en `&dyn SuperTrait`), ne sont stables que depuis **1.86**. Si tu es en 1.85, remplace-les par `split_at_mut` et des conversions explicites ; tout le reste du guide fonctionne pareil.
+> **Note de version** : l'édition 2024 de Rust exige rustc ≥ 1.85. Deux API citées dans ce guide, `get_disjoint_mut` (emprunter en même temps plusieurs tranches disjointes d'un tableau) et l'upcasting `dyn` (convertir un `&dyn SousTrait` en `&dyn SuperTrait`), ne sont stables que depuis **1.86**. Si tu es en 1.85, remplace-les par `split_at_mut` et des conversions explicites ; tout le reste du guide fonctionne pareil.
 
 ### 1.2 Le projet existe déjà
 
-Ton dossier de travail contient déjà un crate minimal, tel que `cargo new` le crée :
+Ton dossier de travail contient déjà le dépôt final du projet. Pour suivre le guide depuis zéro, crée d'abord un crate minimal avec `cargo new` ; voici son point de départ :
 
 ```text
 rust-tale/
 ├── Cargo.toml
 ├── Cargo.lock
-├── .gitignore        # contient /target
+├── .gitignore        # contient /target et /save.json
 ├── src/
 │   └── main.rs       # fn main() { println!("Hello, world!"); }
 └── target/
@@ -214,12 +214,12 @@ description = "Rust-Tale — RPG textuel pédagogique en Rust"
 
 [dependencies]
 rand = "0.9"              # dés, hasard (API 0.9 : random_range ; RNG injecté, pas de rand::rng() dans le cœur)
-serde = { version = "1", features = ["derive"] }   # sauvegarde (Phase 5)
-serde_json = "1"          # format JSON de sauvegarde (Phase 5)
+serde = { version = "1", features = ["derive"] }   # types sérialisables, DTO de sauvegarde
+serde_json = "1"          # erreurs JSON dès la Phase 1, sauvegarde en Phase 5
 thiserror = "2"           # dérivation ergonomique d'erreurs
 ```
 
-> **Pourquoi déclarer les quatre tout de suite ?** `rand`, `thiserror` et `serde` servent dès les premières phases, et `serde_json` seulement en Phase 5 ; tu pourrais donc n'ajouter ces deux derniers plus tard. Mais Cargo compile aussi les dépendances déclarées (et `serde_json` est très léger), et tout déclarer dès le départ évite d'avoir à revenir modifier `Cargo.toml` en cours de route : c'est ce que le guide suppose.
+> **Pourquoi déclarer les quatre tout de suite ?** `rand` et `thiserror` servent dès la Phase 1. `serde` et `serde_json` sont aussi utilisés dès la Phase 1 : `GameError::Serde` encapsule `serde_json::Error`, et les types sérialisables (`EquipmentSlot`, `ItemBlueprint`) dérivent `serde`. La sauvegarde complète reste en Phase 5. Tout déclarer dès le départ évite d'avoir à revenir modifier `Cargo.toml` en cours de route : c'est ce que le guide suppose.
 
 ### 1.4 Structure cible des dossiers
 
@@ -272,10 +272,10 @@ tests/
 Pour vérifier que tout est en ordre, lance :
 
 ```bash
-cargo check   # doit réussir sur le "Hello, world!"
+cargo check   # doit réussir sur le "Hello, world!" ou sur le dépôt final
 ```
 
-Si la compilation passe sans erreur, ton environnement est prêt. La section 2 pose d'abord le cadre théorique, avant de revenir au code.
+Si tu pars du dépôt final, cette commande vérifie l'ensemble du projet. Sinon, elle vérifie d'abord le crate minimal créé à l'étape précédente.
 
 ---
 
@@ -312,7 +312,7 @@ class Player extends Character { Inventory inventory; }
 class Enemy extends Character { LootTable loot; }
 ```
 
-En Rust, l'héritage n'existe pas : tu composes. Concrètement, `Player` et `Enemy` contiennent tous deux un `Character`, et chacun ajoute ce qui lui est propre :
+En Rust, l'héritage n'existe pas : tu composes. Concrètement, `Player` et `Enemy` contiennent tous deux un `Character`, et chacun ajoute ce qui lui est propre. Les extraits ci-dessous anticipent les fiches §3.4 (structs et `impl`) et §3.7 (traits) ; leur syntaxe sera reprise en détail :
 
 ```rust
 // Rust — Player et Enemy CONTIENNENT un Character
@@ -372,7 +372,7 @@ Tu retrouveras cette transformation en détail dans les fiches §3.4 (structs et
 
 ### 2.3 Trois façons de faire du polymorphisme
 
-Quand ton code doit agir sur des types différents — par exemple, faire s'affronter n'importe quels combattants — Rust te propose trois outils. L'arbre de décision suivant t'aide à les choisir :
+Quand ton code doit agir sur des types différents — par exemple, faire s'affronter n'importe quels combattants — Rust te propose trois outils, détaillés en §3.5, §3.8 et §3.9. L'arbre de décision suivant t'aide à les choisir :
 
 ```
 Besoin de comportements différents selon le type ?
@@ -438,7 +438,7 @@ Les fiches §3.5 (enums), §3.8 (génériques) et §3.9 (trait objects) reprenne
 
 ### 2.4 Règles d'or
 
-Cinq règles résument ce chapitre ; tu les verras appliquées partout dans le code du projet.
+Cinq règles résument ce chapitre ; tu les verras appliquées partout dans le code du projet. Elles sont détaillées en §3.4 (méthodes et `self`), §3.5 (enums), §3.7 (traits) et §3.11 (erreurs).
 
 1. **Préfère la composition à l'héritage.** En Rust, la question ne se pose même pas : l'héritage n'existe pas.
 2. **Utilise les traits pour les contrats** (ce qu'un type sait faire), et les enums pour les ensembles fermés de variantes (états, commandes, types d'objets).
@@ -450,7 +450,7 @@ Cinq règles résument ce chapitre ; tu les verras appliquées partout dans le c
 
 ## 3. Concepts Rust illustrés
 
-Chaque fiche ci-dessous présente un concept Rust, l'illustre avec du code **du projet**, puis le relie au fichier réel de la section 6 où il vit. Les fiches se lisent indépendamment, mais elles suivent un ordre logique : posséder (§3.1), prêter (§3.2), garantir la validité (§3.3), structurer et modéliser (§3.4 à §3.6), partager des comportements (§3.7 à §3.9), organiser le code (§3.10), gérer les erreurs (§3.11) et enfin les mécanismes de confort (§3.12, §3.13).
+Chaque fiche ci-dessous présente un concept Rust, l'illustre avec du code **du projet**, puis le relie au fichier réel de la section 6 où il vit. Les fiches se lisent indépendamment, mais elles suivent un ordre logique : posséder (§3.1), prêter (§3.2), garantir la validité (§3.3), structurer et modéliser (§3.4 à §3.6), partager des comportements (§3.7 à §3.9), organiser le code (§3.10), gérer les erreurs (§3.11) et enfin les mécanismes de confort (§3.12, §3.13). Les exemples emploient déjà le vocabulaire du jeu (`Character`, `World`, `Command`, `InventoryItem`…) : tu peux suivre une fiche sans connaître le détail du projet ; sa conception est présentée en §4, son architecture en §5 et ses modules en §6.
 
 ### 3.1 Ownership — le socle
 
@@ -539,7 +539,7 @@ impl Player {
 }
 
 fn main() {
-    let mut player = Player::new("Aria", CharacterClass::Mage);
+    let mut player = Player::new("Aria", CharacterClass::Warrior);
     println!("{}", player.describe());   // &player
     player.lose_hp(10);                  // &mut player
     // Ici les deux emprunts ne se chevauchent pas.
@@ -615,6 +615,8 @@ impl World {
     }
 }
 ```
+
+`Option<T>` (expliqué en §3.5) signifie « soit une valeur de type `T`, soit rien » : ici, soit une référence vers le lieu, soit son absence. La différence entre `HashMap` et `BTreeMap` est expliquée avec les collections en §3.12.
 
 **Pourquoi le projet n'utilise pas `Quest<'world>` partout.** Une quête qui stockerait des `&'world Location` obligerait le `World` à vivre plus longtemps que les quêtes : la sauvegarde et la boucle de jeu se compliqueraient, pour très peu de bénéfice. Le projet utilise donc des **identifiants** (`LocationId(u32)`), comme la plupart des jeux (architecture ECS, « Entity Component System »). Les lifetimes restent pratiquées là où elles sont naturelles : dans les méthodes qui retournent des références.
 
@@ -730,6 +732,8 @@ impl Character {
 
 **Définition.** Un `enum` est une valeur qui est **exactement l'une** de plusieurs variantes, chaque variante pouvant porter des données. C'est l'outil de prédilection de Rust pour modéliser un domaine.
 
+Les dérivations `serde::Serialize` et `serde::Deserialize` que tu croises ci-dessous sont expliquées en §3.12 et §4.9.
+
 ```rust
 /// Classe du joueur : détermine les statistiques de départ et la progression.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -772,6 +776,8 @@ pub enum GameEvent {
 
 **Pourquoi pas de `null` ?** L'absence est un cas à part entière, modélisé par `Option<T>` :
 
+Le `match` ci-dessous sera détaillé en §3.6 ; retiens pour l'instant qu'il sélectionne un cas selon des motifs.
+
 ```rust
 pub fn find_item(inventory: &Inventory, name: &str) -> Option<usize> {
     inventory.items().iter().position(|item| item.name() == name)
@@ -784,13 +790,13 @@ match find_item(&player.inventory, "Potion de soin") {
 }
 ```
 
-`Result<T, E>` est aussi un enum : `Ok(T)` ou `Err(E)`. C'est pourquoi le `?` fonctionne partout.
+`Result<T, E>` est aussi un enum : `Ok(T)` ou `Err(E)`. C'est pourquoi le `?` fonctionne partout (détail en §3.11).
 
 > **RUST BOOK** : ch. 6 (Enums and Pattern Matching).
 
 ### 3.6 Pattern matching
 
-Les enums seraient peu utiles sans l'outil qui les déplie : `match`.
+Les enums seraient peu utiles sans l'outil qui les déplie : `match`. Tu l'as déjà croisé en §3.5 ; voici sa fiche complète.
 
 **Définition.** `match` compare une valeur à des motifs, et **doit couvrir tous les cas** — le compilateur vérifie cette exhaustivité. Plusieurs variantes utiles existent : `if let`, `while let`, `let ... else`, des gardes `if`, et des liaisons `@`.
 
@@ -968,6 +974,8 @@ pub enum InventoryItem {
 }
 ```
 
+Le choix `BTreeMap` plutôt que `HashMap` est détaillé avec les collections en §3.12.
+
 **Représentation mémoire :**
 
 ```text
@@ -1056,8 +1064,8 @@ mod dynamic;
 //! Usage : `use rust_tale::prelude::*;`
 //!
 //! WARNING: ce module exporte l'alias `Result<T>` (un seul paramètre).
-//! Évitez de le combiner avec un `Result<A, B>` à deux paramètres : le nom
-//! serait ambigu. Pour les autres erreurs, utilisez `std::result::Result`.
+//! Évite de le combiner avec un `Result<A, B>` à deux paramètres : le nom
+//! serait ambigu. Pour les autres erreurs, utilise `std::result::Result`.
 
 pub use crate::errors::{GameError, Result};
 pub use crate::game::entity::{Character, CharacterClass, Enemy, EnemyKind, Npc, NpcId, Player};
@@ -1076,6 +1084,8 @@ pub use crate::traits::{
 ### 3.11 Gestion d'erreurs
 
 Et quand quelque chose échoue — un index invalide, un fichier absent ? Rust n'a pas d'exceptions : l'échec fait partie des types.
+
+Tu as déjà croisé `Result` en §3.5 ; voici comment le projet l'utilise et pourquoi `?` propage l'erreur.
 
 **Définition.** Une opération faillible retourne `Result<T, E>` : soit `Ok(valeur)`, soit `Err(erreur)`. L'opérateur `?` propage l'erreur vers l'appelant, et `panic!` est réservé aux bugs (invariants violés), jamais aux erreurs attendues.
 
@@ -1101,7 +1111,7 @@ pub enum GameError {
 }
 
 /// Alias local : `Result<T>` = `Result<T, GameError>`.
-/// WARNING: pour les autres erreurs (ParseError, UseError…), écrivez
+/// WARNING: pour les autres erreurs (ParseError, UseError…), écris
 /// `std::result::Result<T, E>` à deux paramètres pour rester explicite.
 pub type Result<T> = std::result::Result<T, GameError>;
 
@@ -1143,6 +1153,8 @@ pub enum UseError {
     InvalidTarget,
 }
 ```
+
+**Avec `thiserror`.** `#[derive(Debug, Error)]` utilise le derive `Error` du crate `thiserror`. `#[error("...")]` génère l'implémentation de `Display` et fournit le message affiché ; `#[from]` génère `impl From<E>` et permet à `?` de convertir automatiquement l'erreur interne en variante englobante. `Debug` reste requis par le trait `Error`.
 
 **Propagation en cascade :**
 
@@ -1198,6 +1210,10 @@ pub struct Weapon {
 | `Default` | `Type::default()` | ✅ | souvent utile pour les bonus |
 | `From` / `Into` | conversions | ❌ | à implémenter (pattern newtype) |
 
+**Avec `serde`.** `Serialize` et `Deserialize` ne sont pas des traits standard : ils viennent du crate `serde` (déclaré avec `features = ["derive"]` en §1.3). Les dériver rend un type sérialisable et désérialisable ; `serde_json` s'en sert pour le convertir vers JSON et depuis JSON. Le projet les dérive sur les DTO (`ItemBlueprint`, `SaveData`…) et les enums simples, jamais sur les trait objects : la sauvegarde stocke des données, pas du comportement (voir §4.9).
+
+**Collections usuelles.** `Vec<T>` est une séquence ordonnée ; `HashMap<K, V>` associe une clé à une valeur sans ordre garanti ; `BTreeMap<K, V>` fait de même en maintenant les clés triées. `HashMap` exige `K: Hash + Eq`, `BTreeMap` exige `K: Ord`. Le projet utilise `HashMap` pour les lieux et les PNJ (accès par clé, l'ordre importe peu), et `BTreeMap` pour l'équipement, afin que sa sauvegarde, les tests et son affichage restent déterministes (voir §6.8 et §6.11).
+
 **Exemple de surcharge d'opérateur utile — `StatBonus` s'additionne :**
 
 ```rust
@@ -1241,7 +1257,7 @@ Il existe une échappatoire aux règles d'emprunt : muter des données à traver
 use std::cell::RefCell;
 use std::rc::Rc;
 
-/// Exemple isolé (examples/) : journal partagé entre plusieurs entités.
+/// Contre-exemple conceptuel (hors du projet) : journal partagé entre plusieurs entités.
 pub struct SharedLog {
     lines: Rc<RefCell<Vec<String>>>,
 }
@@ -1282,7 +1298,7 @@ Pour te repérer dans le code du projet, ce tableau relie chaque concept à ses 
 | Modules / visibilité | toute l'arborescence | — |
 | Erreurs / `?` | `errors.rs`, tous les systèmes | `06_errors.rs` |
 | Derive | `items/*`, `game/entity.rs` | `02_structs_enums.rs` |
-| Interior mutability | *évité dans le cœur* | mention dans `04_generics_vs_dyn.rs` |
+| Interior mutability | *évité dans le cœur* | — (voir §3.13) |
 
 ---
 
@@ -1330,7 +1346,7 @@ Concrètement, chaque tour de jeu se déroule ainsi :
 
 ### 4.2 Classes et statistiques
 
-Le joueur choisit sa classe à la création ; elle détermine ses statistiques de départ, sa chance de coup critique et son attaque spéciale :
+Dans le MVP, une partie neuve incarne Aria, guerrière. Les trois classes restent disponibles via `Player::new` (tests et extensions) ; chacune détermine les statistiques de départ, la chance de coup critique et l'attaque spéciale :
 
 | Classe | PV | Attaque | Défense | Vitesse | Critique | Spéciale (tous les 3 tours) |
 |--------|----|---------|---------|---------|----------|------------------------------|
@@ -1606,14 +1622,14 @@ Exemple de fichier de sauvegarde (forme exacte des DTO en §6.15) :
   "version": 1,
   "player": {
     "name": "Aria",
-    "class": "Mage",
+    "class": "Warrior",
     "level": 3,
     "xp": 50,
-    "hp": 74,
-    "max_hp": 92,
-    "attack": 12,
-    "defense": 4,
-    "speed": 12,
+    "hp": 116,
+    "max_hp": 144,
+    "attack": 18,
+    "defense": 10,
+    "speed": 8,
     "inventory": [
       { "Consumable": { "name": "Potion de soin", "heal": 30 } }
     ],
@@ -1850,7 +1866,7 @@ pub enum GameError {
 
 /// Alias local : `Result<T>` = `Result<T, GameError>`.
 /// WARNING: `Result<A, B>` (deux paramètres) ne doit pas être écrit dans un
-/// module qui a importé cet alias ; utilisez `std::result::Result<A, B>`.
+/// module qui a importé cet alias ; utilise `std::result::Result<A, B>`.
 pub type Result<T> = std::result::Result<T, GameError>;
 
 #[derive(Debug, Error)]
@@ -2275,7 +2291,7 @@ impl Equippable for Weapon {
   (Un nom comme « Herbe de lune » est simplement une `Potion::new(MOON_HERB_NAME, 10)`.)
 - `quest_item.rs` (`//! Objet de quête non consommable.`) : `QuestItem { name, description }`, `QuestItem::new(name, description)`, impl `Item` (nom, description, blueprint `Quest`) — pas de trait `Consumable`/`Equippable`.
 
-**Point d'attention.** Le trait `Item` exige `blueprint(&self) -> ItemBlueprint` : chaque type concret fournit son variant, et `InventoryItem` délègue. C'est ce qui rend possible `SaveData` sans `Any` ni downcast (voir §3.11 et §4.9).
+**Point d'attention.** Le trait `Item` exige `blueprint(&self) -> ItemBlueprint` : chaque type concret fournit son variant, et `InventoryItem` délègue. C'est ce qui rend possible `SaveData` sans `Any` ni downcast (voir §3.9 et §4.9).
 
 ### 6.7 `game/entity.rs`
 
@@ -3488,6 +3504,8 @@ assert!((1..=20).contains(&dice.d20()));
 
 ### 6.14 `systems/input.rs`
 
+Ce module transforme une ligne saisie en `Command`. Pour `Direction` et `EquipmentSlot`, il implémente `FromStr`, le trait standard de conversion depuis une chaîne : son type associé `Err` fixe l'erreur retournée et `from_str` est la méthode exigée.
+
 ```rust
 //! Parsing des commandes utilisateur.
 
@@ -3496,6 +3514,24 @@ use std::str::FromStr;
 use crate::errors::ParseError;
 use crate::game::world::Direction;
 use crate::traits::EquipmentSlot;
+
+/// Normalise une saisie : minuscules, accents courants retirés, `œ` → `oe`.
+fn normalize(input: &str) -> String {
+    let lowered = input.trim().to_lowercase().replace('œ', "oe");
+    lowered
+        .chars()
+        .map(|character| match character {
+            'à' | 'â' | 'ä' => 'a',
+            'é' | 'è' | 'ê' | 'ë' => 'e',
+            'î' | 'ï' => 'i',
+            'ô' | 'ö' => 'o',
+            'ù' | 'û' | 'ü' => 'u',
+            'ç' => 'c',
+            'ÿ' => 'y',
+            other => other,
+        })
+        .collect()
+}
 
 // `Command` est défini en §3.5 (variantes `Look`, `Status`, ..., `Special`,
 // `Unequip(EquipmentSlot)`, `Talk(String)`, `Help`, `Save`, `Quit`).
@@ -3508,7 +3544,7 @@ impl FromStr for Direction {
     type Err = ParseError;
 
     fn from_str(s: &str) -> std::result::Result<Self, Self::Err> {
-        match s.to_lowercase().as_str() {
+        match normalize(s).as_str() {
             "nord" | "n" => Ok(Direction::North),
             "sud" | "s" => Ok(Direction::South),
             "est" | "e" => Ok(Direction::East),
@@ -3522,10 +3558,10 @@ impl FromStr for EquipmentSlot {
     type Err = ParseError;
 
     fn from_str(s: &str) -> std::result::Result<Self, Self::Err> {
-        match s.to_lowercase().as_str() {
+        match normalize(s).as_str() {
             "mainhand" | "main" | "arme" => Ok(EquipmentSlot::MainHand),
             "offhand" | "off" => Ok(EquipmentSlot::OffHand),
-            "head" | "tete" | "tête" => Ok(EquipmentSlot::Head),
+            "head" | "tete" => Ok(EquipmentSlot::Head),
             "chest" | "torse" => Ok(EquipmentSlot::Chest),
             "feet" | "pieds" => Ok(EquipmentSlot::Feet),
             "amulet" | "amulette" => Ok(EquipmentSlot::Amulet),
@@ -3754,7 +3790,7 @@ Chaque exemple vise un concept précis ; la colonne « À observer » dit où re
 | Fichier | Démontre | À observer |
 |---------|----------|------------|
 | `01_ownership.rs` | move, clone, borrow, `&mut` | erreurs commentées (E0382, E0502) |
-| `02_structs_enums.rs` | structs, enums, `match`, `Option` | un mini-inventaire en 80 lignes |
+| `02_structs_enums.rs` | structs, enums, `match`, `Option` | un mini-inventaire en 94 lignes |
 | `03_traits.rs` | trait + impl + méthodes par défaut | `Entity`/`Combatant` minimalistes |
 | `04_generics_vs_dyn.rs` | 3 versions d'une même fonction | generics, `dyn`, enum ; object safety |
 | `05_lifetimes.rs` | références retournées, `Quest<'world>` | elision, `PhantomData` |
@@ -3763,7 +3799,19 @@ Chaque exemple vise un concept précis ; la colonne « À observer » dit où re
 ### 7.3 Exemple type — `04_generics_vs_dyn.rs`
 
 ```rust
-//! Trois façons de résoudre le même problème, avec leurs compromis.
+//! Exemple pédagogique : generics, trait objects (`dyn`) et enums.
+//!
+//! CONCEPT: trois façons de traiter le polymorphisme — générique
+//! (monomorphisation), `dyn` (vtable à l'exécution) et enum fermé.
+//! WHY: le jeu utilise des enums pour les variantes fermées (`InventoryItem`)
+//! et `dyn` quand les implémentations sont ouvertes (`Box<dyn Consumable>`).
+//! ALTERNATIVE: générique partout ; zéro coût runtime, mais interdit les
+//! collections hétérogènes et duplique le code par type.
+//! WARNING: `dyn Fighter` impose l'object safety : pas de méthode générique
+//! ni de `Self` par valeur dans le trait (sinon erreur E0038).
+//! EXERCICE: ajoute `fn compare<T: Fighter>(&self, other: &T)` au trait et
+//! constate E0038, puis remplace `T` par `&dyn Fighter`.
+//! RUST BOOK: ch. 10.1 (Generics), ch. 10.2 (Traits) et ch. 17.2 (dyn).
 
 trait Fighter {
     fn name(&self) -> &str;
@@ -3774,56 +3822,84 @@ struct Warrior;
 struct Mage;
 
 impl Fighter for Warrior {
-    fn name(&self) -> &str { "Guerrier" }
-    fn power(&self) -> u32 { 14 }
+    fn name(&self) -> &str {
+        "Guerrier"
+    }
+    fn power(&self) -> u32 {
+        14
+    }
 }
 
 impl Fighter for Mage {
-    fn name(&self) -> &str { "Mage" }
-    fn power(&self) -> u32 { 8 }
+    fn name(&self) -> &str {
+        "Mage"
+    }
+    fn power(&self) -> u32 {
+        8
+    }
 }
 
-// 1. GENERIC : une version par type, zéro coût runtime.
+// 1. GENERIC : une version par type concret, résolue à la compilation.
 fn strike_generic<T: Fighter>(fighter: &T) -> String {
-    format!("{} frappe avec {} de force", fighter.name(), fighter.power())
+    format!(
+        "{} frappe avec {} de force",
+        fighter.name(),
+        fighter.power()
+    )
 }
 
-// 2. DYN : un seul code, dispatch à l'exécution.
+// 2. DYN : un seul code, dispatch à l'exécution via la vtable.
 fn strike_dyn(fighter: &dyn Fighter) -> String {
-    format!("{} frappe avec {} de force", fighter.name(), fighter.power())
+    format!(
+        "{} frappe avec {} de force",
+        fighter.name(),
+        fighter.power()
+    )
 }
 
-// 3. ENUM : variantes fermées, match exhaustif.
-enum Class { Warrior, Mage }
+// 3. ENUM : variantes fermées, match exhaustif, aucune allocation.
+enum Class {
+    Warrior,
+    Mage,
+}
 
 impl Class {
-    fn name(&self) -> &str {
-        match self { Class::Warrior => "Guerrier", Class::Mage => "Mage" }
+    fn name(&self) -> &'static str {
+        match self {
+            Class::Warrior => "Guerrier",
+            Class::Mage => "Mage",
+        }
     }
 
     fn power(&self) -> u32 {
-        match self { Class::Warrior => 14, Class::Mage => 8 }
+        match self {
+            Class::Warrior => 14,
+            Class::Mage => 8,
+        }
     }
 }
 
 fn main() {
-    let g = Warrior;
-    let m = Mage;
+    let warrior = Warrior;
+    let mage = Mage;
 
-    println!("{}", strike_generic(&g));   // monomorphisé
-    println!("{}", strike_dyn(&m));       // vtable
+    // Generic : monomorphisé pour `Warrior` puis pour `Mage`.
+    println!("{}", strike_generic(&warrior));
+    println!("{}", strike_generic(&mage));
 
-    // Collection hétérogène : seul dyn (ou un enum) le permet.
+    // Dyn : collection hétérogène de types différents.
     let group: Vec<Box<dyn Fighter>> = vec![Box::new(Warrior), Box::new(Mage)];
     for fighter in &group {
         println!("{}", strike_dyn(fighter.as_ref()));
     }
 
-    // Variante enum : pas de Box, match exhaustif.
+    // Enum : pas de Box, match exhaustif garanti par le compilateur.
     let classes = [Class::Warrior, Class::Mage];
     for class in &classes {
         println!("{} frappe avec {} de force", class.name(), class.power());
     }
+
+    println!("Récapitulatif : generics, dyn et enums comparés.");
 }
 ```
 
@@ -3948,7 +4024,7 @@ Le projet se construit en six phases, chacune livrant quelque chose de compilabl
 
 **Fichiers** : `systems/save.rs`, `game/mod.rs` (`to_save`/`from_save`), `main.rs` (chargement), `README.md`.
 
-**Concepts** : serde, DTO, `From`/`Into`, doc tests.
+**Concepts** : sérialisation complète et DTO de sauvegarde, `From`/`Into`, doc tests. Les dérivations `serde` existent depuis la Phase 1 ; ici, on les assemble en un format de fichier versionné et validé.
 
 - [ ] `SaveData`, `PlayerSave`, `QuestSave`, `ObjectiveSave` + `Game::to_save`/`from_save` (les blueprints existent déjà en Phase 1/2), incluant `boss_defeated` et la validation via `Inventory::restore`.
 - [ ] `save`/`load` + commandes `save` ; chargement au démarrage si `save.json` existe (`save::SAVE_PATH`).
@@ -3984,7 +4060,7 @@ Les tests s'organisent en une pyramide à trois étages — peu de tests d'inté
         ┌──────────────┐
         │ Intégration  │  1 fichier : scénario complet scripté
         ├──────────────┤
-        │   Unitaires  │  ~25 tests dans les modules
+        │   Unitaires  │  ~130 tests dans les modules
         ├──────────────┤
         │  Doc tests   │  exemples rustdoc (cargo test les exécute)
         └──────────────┘
@@ -4083,6 +4159,8 @@ fn seeded_combat_is_reproducible() {
 ```
 
 ### 9.4 Test d'intégration — `tests/game_flow.rs`
+
+Le fichier contient cinq scénarios. Voici le premier, en extrait :
 
 ```rust
 // tests/game_flow.rs — utilise la bibliothèque `rust_tale` (src/lib.rs)
@@ -4229,7 +4307,7 @@ Le compilateur Rust est un professeur. Face à une erreur, lis **le premier** me
 | `E0507` | cannot move out of borrowed content | déplacement derrière `&` | `clone()`, `std::mem::take`, `Option::take` |
 | `E0658` | unstable feature | API nightly | utiliser une alternative stable |
 
-> **Note de version** : `get_disjoint_mut` (Rust 1.86) et l'upcasting de trait objects (`&dyn Sub` vers `&dyn Super`, 1.86) ne sont pas disponibles sur rustc 1.85. Ce guide est écrit pour **1.86+** ; sur 1.85, remplace-les par `split_at_mut` et des méthodes de conversion explicites.
+> **Note de version** : `get_disjoint_mut` (Rust 1.86) et l'upcasting de trait objects (`&dyn Sub` vers `&dyn Super`, 1.86) ne sont pas disponibles sur rustc 1.85. Le guide demande rustc ≥ 1.85 (édition 2024) et **recommande 1.86** pour ces deux API ; sur 1.85, remplace-les par `split_at_mut` et des méthodes de conversion explicites.
 
 **Méthode de débogage d'emprunt.** Quand le borrow checker refuse, suis ces cinq étapes :
 
@@ -4393,7 +4471,7 @@ Chaque chapitre du Rust Book, relié à la fiche du guide qui le traite et au fi
 | 5. Structs | §3.4 | `entity.rs`, `items/*` |
 | 6. Enums & Pattern Matching | §3.5, §3.6 | `input.rs`, `quest.rs`, `combat.rs` |
 | 7. Modules | §3.10 | arborescence `src/` |
-| 8. Collections | §6.8, §6.11 | `inventory.rs`, `world.rs` |
+| 8. Collections | §3.12, §6.8, §6.11 | `inventory.rs`, `world.rs` |
 | 9. Error Handling | §3.11 | `errors.rs`, `examples/06` |
 | 10.1 Generics | §3.8 | `dice.rs`, `game/mod.rs`, `examples/04` |
 | 10.2 Traits | §3.7 | `traits/*`, `examples/03` |
@@ -4401,7 +4479,7 @@ Chaque chapitre du Rust Book, relié à la fiche du guide qui le traite et au fi
 | 11. Testing | §9 | `#[cfg(test)]`, `tests/game_flow.rs` |
 | 12. I/O Project | §6.12 | `main.rs`, `game/mod.rs` |
 | 13. Iterators & Closures | §6.8, §6.10 | `inventory.rs`, `quest.rs` |
-| 15. Smart Pointers | §3.13 | `Box<dyn Trait>`, mention `Rc<RefCell>` |
+| 15. Smart Pointers | §3.9, §3.13 | `Box<dyn Trait>`, mention `Rc<RefCell>` |
 | 16. Fearless Concurrency | *(hors périmètre)* | — |
 | 18. Object-Oriented Programming Features | §2, §3.9 | `traits/*`, `items/mod.rs` |
 | 19. Patterns | §3.6 | `input.rs`, `combat.rs`, `quest.rs` |

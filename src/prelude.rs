@@ -2,8 +2,8 @@
 //! Usage : `use rust_tale::prelude::*;`
 //!
 //! WARNING: ce module exporte l'alias `Result<T>` (un seul paramètre).
-//! Évitez de le combiner avec un `Result<A, B>` à deux paramètres : le nom
-//! serait ambigu. Pour les autres erreurs, utilisez `std::result::Result`.
+//! Évite de le combiner avec un `Result<A, B>` à deux paramètres : le nom
+//! serait ambigu. Pour les autres erreurs, utilise `std::result::Result`.
 //!
 //! CONCEPT: un prelude regroupe les imports fréquents pour alléger les usages.
 //! WHY: les exemples et `main.rs` restent lisibles sans liste d'imports géante.

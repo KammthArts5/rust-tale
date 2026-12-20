@@ -80,7 +80,7 @@ impl Combatant for Hero {
 // composition (`struct Hero { character: Character, … }`) + des traits.
 // WARNING: ajouter une méthode générique `<T: Combatant>` dans `Combatant`
 // casserait l'object safety de `&dyn Combatant` (erreur E0038).
-// EXERCICE: créez un type `Goblin` et redéfinissez `crit_chance` à 15 %.
+// EXERCICE: crée un type `Goblin` et redéfinis `crit_chance` à 15 %.
 
 fn main() {
     let mut hero = Hero {

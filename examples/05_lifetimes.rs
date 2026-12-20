@@ -4,7 +4,7 @@
 //! WHY: `World::location` rend `Option<&Location>` : l'élision le lie à `&self` ; le vrai jeu préfère des IDs.
 //! ALTERNATIVE: `&'world Location` dans `Quest<'world>` évite les recherches, mais impose `'world` partout.
 //! WARNING: retourner une référence vers une variable locale ne compile pas (E0515).
-//! EXERCICE: essayez de garder `quest` après `drop(world)` : le borrow checker refuse (E0505).
+//! EXERCICE: essaie de garder `quest` après `drop(world)` : le borrow checker refuse (E0505).
 //! RUST BOOK: ch. 4.2 (References), ch. 10.3 (Lifetimes) et ch. 15.1 (PhantomData).
 
 use std::collections::HashMap;

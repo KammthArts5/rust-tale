@@ -13,7 +13,7 @@ cargo run          # lance le jeu dans le terminal
 cargo test         # tests unitaires, d'intégration et doctests
 ```
 
-Au démarrage, si un fichier `save.json` existe dans le répertoire courant, la partie est chargée automatiquement ; sinon une nouvelle partie commence au Village. Supprimez `save.json` pour repartir de zéro.
+Au démarrage, si un fichier `save.json` existe dans le répertoire courant, la partie est chargée automatiquement ; sinon une nouvelle partie commence au Village. Supprime `save.json` pour repartir de zéro.
 
 ## Commandes du jeu
 
@@ -43,7 +43,7 @@ Quelques règles utiles :
 - Entrer dans le Village soigne entièrement le personnage.
 - Le Donjon déclenche le combat contre le Dragon de cendre tant qu'il n'a pas été vaincu ; sa victoire est mémorisée dans la sauvegarde.
 - Pendant un combat, seules les actions de combat (`attack`, `special`, `use`, `flee`) sont disponibles, ainsi que `quit`.
-- La défaite ou la fin de la quête principale termine la partie ; pensez à sauvegarder avant.
+- La défaite ou la fin de la quête principale termine la partie ; pense à sauvegarder avant.
 
 ## Sauvegarde
 

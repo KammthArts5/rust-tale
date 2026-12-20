@@ -41,9 +41,9 @@ fn boost(potion: &mut Potion, bonus: u32) {
 }
 
 // ALTERNATIVE: `#[derive(Copy)]` est impossible ici car `String` n'est pas `Copy`.
-// EXERCICE: essayez `consume(potion); peek(&potion);` : le compilateur signale
+// EXERCICE: essaie `consume(potion); peek(&potion);` : le compilateur signale
 // E0382 (utilisation d'une valeur déplacée).
-// EXERCICE: essayez `let name = &potion.name; boost(&mut potion, 5);` : le
+// EXERCICE: essaie `let name = &potion.name; boost(&mut potion, 5);` : le
 // compilateur signale E0502 (emprunt partagé encore actif pendant `&mut`).
 
 fn main() {

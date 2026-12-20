@@ -425,7 +425,7 @@ impl Game {
                 if self.quests.all().is_empty() {
                     writeln!(
                         out,
-                        "Aucune quête pour le moment. Parlez à l'Ancien du village."
+                        "Aucune quête pour le moment. Parle à l'Ancien du village."
                     )?;
                 } else {
                     for quest in self.quests.all() {
@@ -590,7 +590,7 @@ impl Game {
             self.player.heal(max_hp);
             writeln!(
                 out,
-                "Le Village vous soigne : PV {}/{}.",
+                "Le Village te soigne : PV {}/{}.",
                 self.player.current_hp(),
                 self.player.max_hp()
             )?;
@@ -673,7 +673,7 @@ impl Game {
                 self.running = false;
             }
             CombatState::Fled => {
-                writeln!(out, "Vous avez fui le combat.")?;
+                writeln!(out, "Tu as fui le combat.")?;
             }
             CombatState::Ongoing => {}
         }
@@ -930,7 +930,7 @@ mod tests {
         game.handle(Command::Go(Direction::West), &mut out)
             .expect("retour au village");
         let text = output_string(&out);
-        assert!(text.contains("Le Village vous soigne : PV 120/120."));
+        assert!(text.contains("Le Village te soigne : PV 120/120."));
         assert_eq!(game.current_location, LocationId(1));
         assert_eq!(game.player.current_hp(), 120);
     }

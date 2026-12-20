@@ -7,7 +7,7 @@
 //! une faute de frappe passerait à la compilation.
 //! WARNING: `match` doit rester exhaustif : ajouter une variante à `ItemKind`
 //! provoque une erreur de compilation tant qu'elle n'est pas traitée.
-//! EXERCICE: ajoutez `Armor { defense: u32 }` à `ItemKind` et complétez
+//! EXERCICE: ajoute `Armor { defense: u32 }` à `ItemKind` et complète
 //! `describe` pour afficher sa défense.
 //! RUST BOOK: ch. 5 (Using Structs) et ch. 6 (Enums and Pattern Matching).
 
