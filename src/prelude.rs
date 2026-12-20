@@ -1,5 +1,5 @@
 //! Ré-exports des types les plus utilisés.
-//! Usage : `use example::prelude::*;`
+//! Usage : `use rust_tale::prelude::*;`
 //!
 //! WARNING: ce module exporte l'alias `Result<T>` (un seul paramètre).
 //! Évitez de le combiner avec un `Result<A, B>` à deux paramètres : le nom

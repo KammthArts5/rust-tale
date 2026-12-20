@@ -1,6 +1,6 @@
-# Mini-RPG pédagogique en Rust
+# Rust-Tale — RPG pédagogique en Rust
 
-Un petit RPG en mode texte, écrit en Rust pour apprendre la **programmation orientée objet au sens de Rust** : traits, composition, ownership et polymorphisme dynamique — sans héritage ni classes.
+Rust-Tale est un petit RPG en mode texte, écrit en Rust pour apprendre la **programmation orientée objet au sens de Rust** : traits, composition, ownership et polymorphisme dynamique — sans héritage ni classes.
 
 Le jeu se déroule dans un monde de 6 zones (Village, Forêt, Routes, Ruines, Cavernes, Donjon), avec combats au tour par tour, équipement, butin, deux quêtes et un boss final. Les commentaires du code, la documentation rustdoc et les textes affichés sont en français ; les identifiants du code restent en anglais.
 

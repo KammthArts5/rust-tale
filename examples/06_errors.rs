@@ -13,8 +13,8 @@
 //! depuis une validation de version négative, puis affichez-le en français.
 //! RUST BOOK: ch. 9 (Error Handling), en particulier 9.2 et 9.3 (`?`).
 
-use example::errors::{GameError, InventoryError, Result, SaveError};
-use example::prelude::{Item, ItemBlueprint};
+use rust_tale::errors::{GameError, InventoryError, Result, SaveError};
+use rust_tale::prelude::{Item, ItemBlueprint};
 
 /// Mini-sauvegarde JSON volontairement réduite pour l'exemple.
 #[derive(Debug, serde::Deserialize)]

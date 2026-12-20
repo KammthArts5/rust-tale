@@ -303,7 +303,7 @@ impl Game {
 
     /// Boucle testable : I/O injectées (`reader` = entrée, `output` = sortie).
     pub fn run_with(&mut self, mut reader: impl BufRead, mut output: impl Write) -> Result<()> {
-        writeln!(output, "Bienvenue dans le Mini-RPG !")?;
+        writeln!(output, "Bienvenue dans Rust-Tale !")?;
         while self.running {
             self.render(&mut output)?; // lieu, PV, combat éventuel
             write!(output, "\n> ")?;

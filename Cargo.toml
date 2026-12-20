@@ -1,7 +1,8 @@
 [package]
-name = "example"
+name = "rust-tale"
 version = "0.1.0"
 edition = "2024"
+description = "Rust-Tale — RPG textuel pédagogique en Rust"
 
 [dependencies]
 rand = "0.9"

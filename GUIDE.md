@@ -1,4 +1,4 @@
-# 🎲 Mini-RPG Textuel — Guide complet d'apprentissage Rust
+# 🎲 Rust-Tale — Guide complet d'apprentissage Rust
 
 > **Statut** : guide général pour créer ce programme, pas à pas — le code qu'il décrit est entièrement implémenté dans ce dépôt.
 > **But** : apprendre Rust (et le "faire de la POO en Rust") à travers un vrai projet, avec du code abondamment commenté.
@@ -6,8 +6,8 @@
 
 | | |
 |---|---|
-| **Projet** | Mini-RPG textuel en ligne de commande |
-| **Crate** | `example` (renommable en `mini-rpg`, sans impact sur le code) |
+| **Projet** | Rust-Tale — RPG textuel en ligne de commande |
+| **Crate** | `rust-tale` (identifiant de crate `rust_tale`) |
 | **Édition Rust** | 2024 (rustc ≥ 1.85 ; 1.86 recommandé pour `get_disjoint_mut`/upcasting) |
 | **Dépendances prévues** | `rand`, `serde`, `serde_json`, `thiserror` |
 | **Découpage** | 6 phases (0 à 5), chacune compilable et testable |
@@ -151,7 +151,7 @@ Tu n'as pas encore rencontré la plupart des types et des erreurs cités dans la
 | Exemple « E0502 » sur `player.character.name` puis `player.character.hp -= 10` | Exemple refait sur **le même champ** | Le borrow checker distingue les **champs disjoints** : deux champs différents ne se gênent pas |
 | `Command` sans variante `Special` et match « exhaustif » sans bras `Special` | `Special` et `Unequip` ajoutés partout | Un `match` exhaustif doit suivre l'enum ; le compilateur détecte l'oubli |
 | `Combat::new` / `Dice` utilisaient un RNG global | RNG injecté (`Dice<R>`, `Game::new_seeded`) | Pour tester, les **effets de bord** (hasard, I/O) doivent être injectés |
-| `examples/04` importés via `example::…` sans `lib.rs` | `src/lib.rs` créé en Phase 0 | Un crate binaire seul n'est pas importable par `tests/` ni par les doc tests |
+| `examples/04` importés via `rust_tale::…` sans `lib.rs` | `src/lib.rs` créé en Phase 0 | Un crate binaire seul n'est pas importable par `tests/` ni par les doc tests |
 | `UseError` / `ParseError` hors de `errors.rs`, `QuestId` non défini | Toutes les erreurs dans `errors.rs`, types ID définis | Une convention n'est utile que si tout le code la respecte |
 | `StatBonus.speed` / `max_hp` calculés mais jamais appliqués | Stats effectives (`speed`, `max_hp`) définies | Un champ calculé mais ignoré est un bug silencieux |
 | `on_equip` imprimait sur stdout | Les hooks retournent un message | Toute sortie passe par l'I/O injectée (testabilité) |
@@ -190,7 +190,7 @@ cargo --version
 Ton dossier de travail contient déjà un crate minimal, tel que `cargo new` le crée :
 
 ```text
-example/
+rust-tale/
 ├── Cargo.toml
 ├── Cargo.lock
 ├── .gitignore        # contient /target
@@ -199,7 +199,7 @@ example/
 └── target/
 ```
 
-Le crate s'appelle `example`. Tu peux le renommer, mais le guide le conserve volontairement : un renommage en `mini-rpg` imposerait de corriger tous les imports externes, c'est-à-dire les lignes `use example::…` que contiennent `main.rs`, les `tests/` et les doc tests (elles deviendraient `use mini_rpg::…`, voir §6.16). À l'intérieur du crate, en revanche, le mot-clé `crate::…` ne dépend pas du nom du package : rien d'autre ne serait à changer.
+Le crate s'appelle `rust-tale` : c'est le nom du paquet dans `Cargo.toml`. Comme les identifiants Rust n'acceptent pas de tiret, Cargo en dérive l'identifiant de crate `rust_tale`, celui qu'utilisent les imports externes (`use rust_tale::…` dans `main.rs`, les `tests/` et les doc tests, voir §6.16). À l'intérieur du crate, le mot-clé `crate::…` ne dépend pas du nom du package : les imports entre modules restent inchangés.
 
 ### 1.3 `Cargo.toml` cible (commenté)
 
@@ -207,9 +207,10 @@ Voici le `Cargo.toml` complet du projet, chaque dépendance étant commentée. C
 
 ```toml
 [package]
-name = "example"          # renommable en "mini-rpg" (facultatif)
+name = "rust-tale"
 version = "0.1.0"
 edition = "2024"          # nécessite rustc >= 1.85 (1.86 recommandé)
+description = "Rust-Tale — RPG textuel pédagogique en Rust"
 
 [dependencies]
 rand = "0.9"              # dés, hasard (API 0.9 : random_range ; RNG injecté, pas de rand::rng() dans le cœur)
@@ -1052,7 +1053,7 @@ mod dynamic;
 ```rust
 // src/prelude.rs
 //! Ré-exports des types les plus utilisés.
-//! Usage : `use example::prelude::*;`
+//! Usage : `use rust_tale::prelude::*;`
 //!
 //! WARNING: ce module exporte l'alias `Result<T>` (un seul paramètre).
 //! Évitez de le combiner avec un `Result<A, B>` à deux paramètres : le nom
@@ -1685,7 +1686,7 @@ Cette section montre où vit chaque chose : l'arborescence des fichiers, les dé
 À la fin du projet, tes fichiers sont organisés ainsi :
 
 ```text
-example/
+rust-tale/
 ├── Cargo.toml
 ├── GUIDE.md                     ← ce document
 ├── README.md                    ← guide de lancement (Phase 5)
@@ -1700,7 +1701,7 @@ example/
 │   └── game_flow.rs             ← test d'intégration bout en bout
 └── src/
     ├── lib.rs                   ← racine de la bibliothèque (modules publics)
-    ├── main.rs                  ← point d'entrée mince (utilise `example::…`)
+    ├── main.rs                  ← point d'entrée mince (utilise `rust_tale::…`)
     ├── prelude.rs
     ├── errors.rs
     ├── traits/
@@ -1814,7 +1815,7 @@ Un ADR (Architecture Decision Record) consigne une décision technique, sa justi
 | AD-7 | Pas d'ECS | complexité inutile pour 1 joueur / N ennemis | Bevy ECS |
 | AD-8 | `serde` via **blueprints** | trait objects non sérialisables | serializers custom |
 | AD-9 | **RNG injecté** (`Dice<R: Rng>`, `Game::new_seeded`) | tests déterministes sans variable globale | `rand::rng()` global |
-| AD-10 | `lib.rs` + `main.rs` mince | tests d'intégration et doc tests importent `example::…` | tests dans `main.rs` uniquement |
+| AD-10 | `lib.rs` + `main.rs` mince | tests d'intégration et doc tests importent `rust_tale::…` | tests dans `main.rs` uniquement |
 
 ---
 
@@ -1945,7 +1946,7 @@ pub trait Entity {
     /// Soigne sans dépasser le maximum.
     ///
     /// ```
-    /// # use example::traits::Entity;
+    /// # use rust_tale::traits::Entity;
     /// # struct Dummy { hp: u32, max_hp: u32 }
     /// # impl Entity for Dummy {
     /// #     fn name(&self) -> &str { "Dummy" }
@@ -3354,7 +3355,7 @@ impl Game {
 
     /// Boucle testable : I/O injectées (`reader` = entrée, `output` = sortie).
     pub fn run_with(&mut self, mut reader: impl BufRead, mut output: impl Write) -> Result<()> {
-        writeln!(output, "Bienvenue dans le Mini-RPG !")?;
+        writeln!(output, "Bienvenue dans Rust-Tale !")?;
         while self.running {
             self.render(&mut output)?; // lieu, PV, combat éventuel
             write!(output, "\n> ")?;
@@ -3676,7 +3677,7 @@ pub fn load(path: &Path) -> Result<SaveData> {
 
 ```rust
 // src/lib.rs
-//! Bibliothèque du Mini-RPG : modules réutilisables et testables.
+//! Bibliothèque de Rust-Tale : modules réutilisables et testables.
 
 pub mod errors;
 pub mod game;
@@ -3693,9 +3694,9 @@ pub mod traits;
 use std::io;
 use std::path::Path;
 
-use example::errors::Result;
-use example::game::Game;
-use example::systems::save;
+use rust_tale::errors::Result;
+use rust_tale::game::Game;
+use rust_tale::systems::save;
 
 fn main() -> Result<()> {
     // Phase 4 : `let mut game = Game::new();`
@@ -3716,7 +3717,7 @@ fn main() -> Result<()> {
 ```rust
 // src/prelude.rs (extrait ; définition complète en §3.10)
 //! Ré-exports des types les plus utilisés.
-//! Usage : `use example::prelude::*;`
+//! Usage : `use rust_tale::prelude::*;`
 pub use crate::errors::{GameError, Result};
 pub use crate::game::entity::{Character, CharacterClass, Enemy, EnemyKind, Npc, NpcId, Player};
 pub use crate::game::{Game, GameEvent};
@@ -3729,9 +3730,9 @@ pub use crate::traits::{
 
 > **CONCEPT** : `main` peut retourner `Result<(), E: Debug>` — en cas d'erreur, Rust affiche `Debug` et code de sortie 1.
 >
-> **Pourquoi `lib.rs` ?** Un crate binaire seul n'est pas importable : `tests/game_flow.rs` (`use example::game::Game;`), les doc tests et `main.rs` lui-même ont besoin de la bibliothèque. `main.rs` reste mince et ne redéclare pas les modules (`mod errors;` etc. y sont interdits/doublonnés une fois `lib.rs` en place).
+> **Pourquoi `lib.rs` ?** Un crate binaire seul n'est pas importable : `tests/game_flow.rs` (`use rust_tale::game::Game;`), les doc tests et `main.rs` lui-même ont besoin de la bibliothèque. `main.rs` reste mince et ne redéclare pas les modules (`mod errors;` etc. y sont interdits/doublonnés une fois `lib.rs` en place).
 >
-> **Renommage** : si le package `example` devient `mini-rpg`, le nom de crate à importer devient `mini_rpg` : il faut remplacer `example::` par `mini_rpg::` dans `main.rs`, `tests/` et les doc tests. Garder `example` évite ces retouches.
+> **Nommage du crate** : le paquet s'appelle `rust-tale` ; Cargo en dérive l'identifiant de crate `rust_tale`, utilisé par les imports externes (`use rust_tale::…`) dans `main.rs`, `tests/` et les doc tests. À l'intérieur du crate, `crate::…` ne dépend pas du nom du paquet.
 
 ## 7. Exemples pédagogiques
 
@@ -3929,7 +3930,7 @@ Le projet se construit en six phases, chacune livrant quelque chose de compilabl
 - [ ] `Command` + `parse()` + `FromStr` pour `Direction`/`EquipmentSlot`.
 - [ ] `Game` : `new`, `new_seeded`, `run_with`, `handle`, `render`, `enter_location`, `maybe_start_combat`, `after_combat`, `notify_quests`.
 - [ ] `prelude.rs` complété avec les types disponibles.
-- [ ] `main.rs` mince branché sur stdin/stdout via `example::…`.
+- [ ] `main.rs` mince branché sur stdin/stdout via `rust_tale::…`.
 - [ ] Aide (`help`) listant les commandes.
 - [ ] Test d'intégration `tests/game_flow.rs` (scénario complet scripté).
 - [ ] Exemple `06_errors.rs`.
@@ -4084,10 +4085,10 @@ fn seeded_combat_is_reproducible() {
 ### 9.4 Test d'intégration — `tests/game_flow.rs`
 
 ```rust
-// tests/game_flow.rs — utilise la bibliothèque `example` (src/lib.rs)
+// tests/game_flow.rs — utilise la bibliothèque `rust_tale` (src/lib.rs)
 use std::io::Cursor;
 
-use example::game::Game;
+use rust_tale::game::Game;
 
 #[test]
 fn full_scenario_look_inventory_quit() {
@@ -4107,7 +4108,7 @@ fn full_scenario_look_inventory_quit() {
 
 **Sortie attendue (extraits)** : le rendu initial affiche le nom du lieu (« Village »), ses sorties (`est`, `sud`) et les PV/niveau ; la commande `inventory` affiche le titre « Inventaire », la liste numérotée 0-based du sac et l'équipement (« Épée rouillée » et les deux « Potion de soin »). `quit` termine la boucle sans erreur.
 
-> **Prérequis d'architecture** : ce test importe `example::…`, donc il dépend de `src/lib.rs` créé en Phase 0 (AD-10). `tests/game_flow.rs` est livré en Phase 4 (§8). Aucun accès OS n'est nécessaire : l'I/O est injectée via `Cursor` et le RNG est seedé.
+> **Prérequis d'architecture** : ce test importe `rust_tale::…`, donc il dépend de `src/lib.rs` créé en Phase 0 (AD-10). `tests/game_flow.rs` est livré en Phase 4 (§8). Aucun accès OS n'est nécessaire : l'I/O est injectée via `Cursor` et le RNG est seedé.
 
 ### 9.5 Doc tests
 
@@ -4117,7 +4118,7 @@ Tout exemple dans une doc comment `///` est compilé et exécuté par `cargo tes
 /// Soigne sans dépasser le maximum.
 ///
 /// ```
-/// # use example::traits::Entity;
+/// # use rust_tale::traits::Entity;
 /// # struct Dummy { hp: u32, max_hp: u32 }
 /// # impl Entity for Dummy {
 /// #     fn name(&self) -> &str { "Dummy" }

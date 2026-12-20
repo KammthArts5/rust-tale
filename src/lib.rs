@@ -1,4 +1,4 @@
-//! Bibliothèque du Mini-RPG : modules réutilisables et testables.
+//! Bibliothèque de Rust-Tale : modules réutilisables et testables.
 
 pub mod errors;
 pub mod game;

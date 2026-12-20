@@ -16,7 +16,7 @@ use rand::Rng;
 /// et dans les tests seedés). Aucun appel à `rand::rng()` global ici.
 ///
 /// ```
-/// use example::systems::dice::Dice;
+/// use rust_tale::systems::dice::Dice;
 /// use rand::{rngs::StdRng, SeedableRng};
 ///
 /// let mut dice = Dice::new(StdRng::seed_from_u64(42));

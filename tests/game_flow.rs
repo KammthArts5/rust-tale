@@ -1,9 +1,9 @@
-// tests/game_flow.rs — utilise la bibliothèque `example` (src/lib.rs)
+// tests/game_flow.rs — utilise la bibliothèque `rust_tale` (src/lib.rs)
 use std::io::Cursor;
 
-use example::game::Game;
-use example::game::world::LocationId;
-use example::systems::save::SaveData;
+use rust_tale::game::Game;
+use rust_tale::game::world::LocationId;
+use rust_tale::systems::save::SaveData;
 
 #[test]
 fn full_scenario_look_inventory_quit() {

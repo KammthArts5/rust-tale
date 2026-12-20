@@ -41,7 +41,7 @@ pub trait Entity {
     /// Soigne sans dépasser le maximum.
     ///
     /// ```
-    /// # use example::traits::Entity;
+    /// # use rust_tale::traits::Entity;
     /// # struct Dummy { hp: u32, max_hp: u32 }
     /// # impl Entity for Dummy {
     /// #     fn name(&self) -> &str { "Dummy" }

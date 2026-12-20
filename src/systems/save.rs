@@ -150,7 +150,7 @@ mod tests {
     use crate::errors::GameError;
 
     fn temp_path(tag: &str) -> std::path::PathBuf {
-        std::env::temp_dir().join(format!("example_save_{tag}_{}.json", std::process::id()))
+        std::env::temp_dir().join(format!("rust_tale_save_{tag}_{}.json", std::process::id()))
     }
 
     #[test]

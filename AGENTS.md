@@ -5,7 +5,7 @@ Learning project: a text-based RPG in Rust built to teach Rust "OOP" (traits, co
 
 ## Authoritative sources
 - `GUIDE.md` — architecture, module APIs, game design, implementation phases, conventions. If code and guide diverge during implementation, reconcile deliberately; don't silently contradict it.
-- `Cargo.toml` — package is `example`, edition 2024, **no dependencies declared yet**; Phase 0 adds the dependencies listed in `GUIDE.md` §1.3.
+- `Cargo.toml` — package is `rust-tale` (crate `rust_tale`), edition 2024, **no dependencies declared yet**; Phase 0 adds the dependencies listed in `GUIDE.md` §1.3.
 
 ## Workflow
 - Implement **phase by phase** per `GUIDE.md` §8 (Phase 0 → 5). The user reviews each phase before the next; do not build the whole game in one pass.
@@ -37,5 +37,5 @@ Learning project: a text-based RPG in Rust built to teach Rust "OOP" (traits, co
 
 ## Gotchas
 - When adding deps, use the versions/APIs from `GUIDE.md` §1.3: `rand = "0.9"` (API 0.9: `StdRng::from_os_rng()` / `StdRng::seed_from_u64(..)` with `SeedableRng`, and `Rng::random_range(1..=sides)` — **not** 0.8's `thread_rng`/`gen_range`), `thiserror = "2"`, `serde = "1"` + derive, `serde_json = "1"`.
-- Phase 0 creates `src/lib.rs` (declaring `pub mod …`) and the module tree from `GUIDE.md` §1.4; `main.rs` stays a thin entry point using `example::…`. Until then, `tests/` integration tests and doc tests cannot import the crate.
+- Phase 0 creates `src/lib.rs` (declaring `pub mod …`) and the module tree from `GUIDE.md` §1.4; `main.rs` stays a thin entry point using `rust_tale::…`. Until then, `tests/` integration tests and doc tests cannot import the crate.
 - The module tree in `GUIDE.md` §1.4 does not exist yet; creating it is Phase 0, don't assume modules are present.

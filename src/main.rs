@@ -1,7 +1,7 @@
 //! Point d'entrée mince : charge la sauvegarde ou démarre une partie.
 //!
 //! // CONCEPT: `main` reste mince et délègue toute la logique à la
-//! bibliothèque `example` ; il ne redéclare aucun module.
+//! bibliothèque `rust_tale` ; il ne redéclare aucun module.
 //! // WHY: garder la boucle dans `Game` permet les tests d'intégration avec
 //! une entrée/sortie injectée (`Cursor`, `Vec<u8>`) sans toucher au terminal.
 //! // ALTERNATIVE: tout écrire dans `main.rs` ; plus court à démarrer, mais
@@ -15,9 +15,9 @@
 use std::io;
 use std::path::Path;
 
-use example::errors::Result;
-use example::game::Game;
-use example::systems::save;
+use rust_tale::errors::Result;
+use rust_tale::game::Game;
+use rust_tale::systems::save;
 
 fn main() -> Result<()> {
     // Si `save.json` existe, on reprend la partie ; sinon on en crée une neuve.
