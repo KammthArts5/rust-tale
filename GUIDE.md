@@ -3956,7 +3956,11 @@ Le projet se construit en six phases, chacune livrant quelque chose de compilabl
 
 ## 9. Stratégie de tests
 
+Cette section explique comment le projet est testé : où vivent les tests, comment le hasard reste maîtrisé, et quelles règles de discipline les gardent fiables sur la durée.
+
 ### 9.1 Pyramide
+
+Les tests s'organisent en une pyramide à trois étages — peu de tests d'intégration, beaucoup de tests unitaires rapides, et des doc tests qui garantissent la documentation :
 
 ```text
         ┌──────────────┐
@@ -4113,19 +4117,27 @@ Tout exemple dans une doc comment `///` est compilé et exécuté par `cargo tes
 pub fn heal(&mut self, amount: u32) { /* ... */ }
 ```
 
+L'intérêt est double : le lecteur de la documentation voit un exemple garanti juste, et un exemple devenu faux fait échouer `cargo test` — la documentation ne peut pas mentir.
+
 ### 9.6 Discipline
 
-1. Écrire le test **avant** ou **avec** la fonction (TDD léger).
-2. Un test = une assertion principale.
-3. Tester les **bords** : 0, max, overflow, collection vide, index invalide.
-4. Jamais de test dépendant de l'ordre des `HashMap` (utiliser `BTreeMap` ou trier).
-5. `#[should_panic]` uniquement pour les invariants documentés.
+Cinq règles gardent la suite de tests utile dans le temps :
+
+1. **Écris le test avant ou en même temps que la fonction** — un TDD léger, sans formalisme.
+2. **Un test ne vérifie qu'une seule chose** : une assertion principale, quitte à la décomposer en plusieurs tests.
+3. **Teste systématiquement les cas limites** : zéro, maximum, débordement, collection vide, index invalide.
+4. **N'écris jamais un test dont le résultat dépend de l'ordre d'itération d'une `HashMap`** — utilise un `BTreeMap` ou trie explicitement.
+5. **Réserve `#[should_panic]` aux invariants documentés** ; partout ailleurs, préfère une valeur de retour vérifiée.
 
 ---
 
 ## 10. Conventions de code
 
+Cette section fixe les règles de nommage, de commentaires, de formatage et de documentation appliquées dans tout le dépôt — les mêmes que celles que clippy et rustfmt vérifient pour toi.
+
 ### 10.1 Nommage
+
+Les conventions de nommage de Rust, en un coup d'œil :
 
 | Élément | Convention | Exemple |
 |---------|-----------|---------|
@@ -4138,11 +4150,12 @@ pub fn heal(&mut self, amount: u32) { /* ... */ }
 
 ### 10.2 Commentaires
 
-- **Tous les blocs publics** : `///` (rustdoc).
-- **Tous les modules** : `//!` en tête.
-- Marqueurs pédagogiques : `CONCEPT`, `WHY`, `ALTERNATIVE`, `WARNING`, `EXERCICE`, `RUST BOOK`.
-- Pas de commentaire qui paraphrase le code (`i += 1; // incrémente i` ❌).
-- Commenter le **pourquoi**, pas le **quoi**.
+Deux règles gouvernent tous les commentaires du projet :
+
+- **Tout élément public** porte une documentation `///` (rustdoc), et **tout module** commence par une doc `//!`.
+- Les **marqueurs pédagogiques** (`CONCEPT`, `WHY`, `ALTERNATIVE`, `WARNING`, `EXERCICE`, `RUST BOOK`, présentés en §0.3) structurent les commentaires de jeu.
+- **Pas de commentaire qui paraphrase le code** (`i += 1; // incrémente i` ❌) : ce qui se lit ne se commente pas.
+- On commente le **pourquoi**, jamais le quoi.
 
 ### 10.3 `rustfmt` et `clippy`
 
@@ -4154,7 +4167,7 @@ cargo clippy --all-targets -- -D warnings
 
 `--all-targets` vérifie aussi `examples/`, `tests/` et les tests unitaires ; sans lui, une erreur dans un exemple peut passer inaperçue.
 
-Règles clippy à surveiller :
+Voici les lints clippy que tu rencontreras le plus souvent, avec leur signification :
 
 | Lint | Signification |
 |------|---------------|
@@ -4182,7 +4195,7 @@ Chaque module et type public doit avoir :
 
 ## 11. Lire les erreurs du compilateur
 
-Le compilateur Rust est un professeur : lire **le premier** message, puis les suggestions (`help:`), puis la ligne pointée.
+Le compilateur Rust est un professeur. Face à une erreur, lis **le premier** message — les suivants sont souvent de simples conséquences — puis les suggestions (`help:`), puis la ligne pointée. Le tableau ci-dessous récapitule les erreurs que tu rencontreras le plus dans ce projet.
 
 | Code | Nom | Cause typique | Correctif |
 |------|-----|---------------|-----------|
@@ -4198,19 +4211,21 @@ Le compilateur Rust est un professeur : lire **le premier** message, puis les su
 | `E0507` | cannot move out of borrowed content | déplacement derrière `&` | `clone()`, `std::mem::take`, `Option::take` |
 | `E0658` | unstable feature | API nightly | utiliser une alternative stable |
 
-> **Note de version** : `get_disjoint_mut` (Rust 1.86) et l'upcasting de trait objects (`&dyn Sub` vers `&dyn Super`, 1.86) ne sont pas disponibles sur rustc 1.85. Ce guide est écrit pour **1.86+** ; sur 1.85, utilisez `split_at_mut` et des méthodes de conversion explicites.
+> **Note de version** : `get_disjoint_mut` (Rust 1.86) et l'upcasting de trait objects (`&dyn Sub` vers `&dyn Super`, 1.86) ne sont pas disponibles sur rustc 1.85. Ce guide est écrit pour **1.86+** ; sur 1.85, remplace-les par `split_at_mut` et des méthodes de conversion explicites.
 
-**Méthode de débogage d'emprunt :**
+**Méthode de débogage d'emprunt.** Quand le borrow checker refuse, suis ces cinq étapes :
 
-1. Repérer la variable disputée.
-2. Dessiner les portées : qui emprunte quoi, quand ?
-3. Réduire les portées (`{ }`, `let ... ;`), réordonner.
-4. Si un `&mut` et un `&` coexistent : séparer en deux phases (lire, puis écrire).
-5. En dernier recours : posséder (`clone`, `to_owned`) — mais comprendre le coût.
+1. Repère la variable disputée : laquelle se fait emprunter deux fois ?
+2. Dessine les portées : qui emprunte quoi, et jusqu'où chaque prêt vit-il ?
+3. Réduis les portées (`{ }`, `let ... ;`) ou réordonne les instructions.
+4. Si un `&mut` et un `&` coexistent, sépare en deux phases : lire d'abord, écrire ensuite.
+5. En dernier recours, possède la donnée (`clone`, `to_owned`) — en comprenant le coût.
 
 ---
 
 ## 12. Pièges et anti-patterns
+
+Chaque piège de cette section correspond à un réflexe hérité d'autres langages, ou à une facilité tentante. Pour chacun : le symptôme, pourquoi c'est un piège, et le remède appliqué dans ce projet.
 
 ### 12.1 « Je clone pour faire taire le compilateur »
 
@@ -4228,8 +4243,7 @@ Règle : **cloner quand on veut deux propriétaires indépendants**, pas pour co
 
 ### 12.2 `Rc<RefCell<T>>` partout
 
-Symptôme : le code panique à l'exécution (`already borrowed`). Cause : données partagées mutables alors qu'un seul propriétaire suffirait.
-Remèdes : champs disjoints, IDs, passage explicite de `&mut`, `split_at_mut`.
+Le symptôme : un panic à l'exécution (`already borrowed`). La cause : des données partagées et mutables, là où un seul propriétaire suffirait. Les remèdes sont architecturaux : champs disjoints, identifiants, passage explicite de `&mut`, `split_at_mut`.
 
 ### 12.3 Types « stringly-typed »
 
@@ -4253,7 +4267,7 @@ Le compilateur vérifie l'exhaustivité ; les fautes de frappe disparaissent.
 
 ### 12.4 Abstractions prématurées
 
-Ne pas créer de trait avant d'avoir **deux implémentations réelles**. Un trait à une seule impl ajoute de l'indirection sans bénéfice. (Exception : contrats de test/mocking.)
+Ne crée pas de trait avant d'avoir **deux implémentations réelles** : un trait à une seule implémentation ajoute de l'indirection sans bénéfice. Exception admise : les contrats de test (mocking).
 
 ### 12.5 `unwrap()` dans le code de jeu
 
@@ -4289,6 +4303,8 @@ C'est presque toujours un problème de **répartition des données**, pas de syn
 ---
 
 ## 13. Glossaire
+
+Les termes techniques utilisés dans le guide, regroupés par thème :
 
 ### Ownership et mémoire
 
@@ -4350,6 +4366,8 @@ C'est presque toujours un problème de **répartition des données**, pas de syn
 
 ## 14. Correspondance avec le Rust Book
 
+Chaque chapitre du Rust Book, relié à la fiche du guide qui le traite et au fichier du code qui l'illustre :
+
 | Chapitre du Rust Book | Où dans ce guide | Où dans le code |
 |-----------------------|------------------|-----------------|
 | 3. Common Programming Concepts | §3.4, §3.6 | partout |
@@ -4377,26 +4395,28 @@ C'est presque toujours un problème de **répartition des données**, pas de syn
 
 ## 15. FAQ
 
+Les questions que tu te poseras en lisant le code, avec des réponses courtes qui renvoient aux fiches détaillées.
+
 **Pourquoi pas de classes ?**
 Une classe mélange données, comportement et héritage. Rust sépare : `struct` (données), `impl` (comportement), `trait` (contrat), composition (réutilisation). Résultat : pas de hiérarchies fragiles, pas de « diamond problem ».
 
 **Pourquoi `Box<dyn Trait>` et pas `dyn Trait` tout seul ?**
-`dyn Trait` est un DST (taille inconnue) : on ne peut pas le poser sur la pile ni le retourner par valeur. `Box` fournit un pointeur possédé ; `&` fournit un emprunt.
+`dyn Trait` est un DST — un type de taille inconnue à la compilation : on ne peut pas le poser sur la pile ni le retourner par valeur. `Box` fournit un pointeur possédé, et `&` un simple emprunt.
 
 **Quelle différence entre `impl Trait` et `dyn Trait` dans un argument ?**
-`fn f(x: impl Trait)` = générique (monomorphisé, zéro coût). `fn f(x: &dyn Trait)` = dispatch dynamique (un seul code compilé). `impl Trait` ne permet pas de collection hétérogène.
+`fn f(x: impl Trait)` est générique : le compilateur monomorphise, donc zéro coût à l'exécution. `fn f(x: &dyn Trait)` fait un dispatch dynamique : un seul code compilé, avec un léger coût d'indirection. Seule la seconde permet une collection hétérogène.
 
 **Pourquoi `self: Box<Self>` pour consommer un objet ?**
-Pour prendre possession de la valeur derrière le pointeur. Un `self` nu est interdit sur un trait object (taille inconnue) ; `Box<Self>` est le receiver object-safe adapté.
+Pour prendre possession de la valeur cachée derrière le pointeur. Un `self` nu est interdit sur un trait object, car sa taille est inconnue ; `Box<Self>` est le receiver object-safe adapté à ce cas.
 
 **Pourquoi mes quêtes n'utilisent-elles pas de lifetimes ?**
-Parce qu'elles référencent des IDs (`LocationId`, `NpcId`) au lieu d'emprunter le monde. Moins de contraintes, sauvegarde simple. Les lifetimes sont pratiquées ailleurs (§3.3).
+Parce qu'elles référencent des identifiants (`LocationId`, `NpcId`) au lieu d'emprunter le monde : moins de contraintes, et une sauvegarde simple. Les lifetimes sont pratiquées ailleurs, là où elles sont naturelles (§3.3).
 
 **`String` ou `&str` ?**
-`&str` = emprunt (lecture, pas de propriété). `String` = chaîne possédée, modifiable. Les paramètres acceptent `impl Into<String>` ou `&str` ; les retours possédés utilisent `String`.
+`&str` est un emprunt : lecture seule, pas de propriété. `String` est une chaîne possédée, donc modifiable. En pratique : les paramètres acceptent `impl Into<String>` ou `&str`, et les retours possédés renvoient `String`.
 
 **Quand `clone()` est-il acceptable ?**
-Quand deux propriétaires indépendants sont réellement nécessaires (données de sauvegarde, envoi à un autre composant), ou pour simplifier un prototype. Jamais pour « faire taire » le borrow checker sans comprendre.
+Quand deux propriétaires indépendants sont réellement nécessaires (données de sauvegarde, envoi à un autre composant), ou pour simplifier un prototype. Jamais pour « faire taire » le borrow checker sans comprendre pourquoi il se plaint.
 
 **Comment tester un jeu interactif ?**
 En injectant l'I/O : `run_with(input: impl BufRead, output: impl Write)`. Les tests passent un `Cursor<&str>` et un `Vec<u8>`, et comparent la sortie.
@@ -4414,7 +4434,7 @@ Pour que les tests d'intégration (`tests/`) puissent importer le crate, et pour
 
 ## 16. Auto-évaluation
 
-Après chaque phase, vérifier qu'on sait répondre **sans regarder le code** :
+Après chaque phase, vérifie que tu sais répondre **sans regarder le code** :
 
 ### Ownership et borrowing
 
@@ -4453,6 +4473,8 @@ Après chaque phase, vérifier qu'on sait répondre **sans regarder le code** :
 ---
 
 ## 17. Journal de progression
+
+Coche au fur et à mesure : c'est ta trace personnelle de progression, phase par phase.
 
 ### Phase 0 — Mise en place
 - [ ] `Cargo.toml` à jour
@@ -4512,4 +4534,4 @@ Après chaque phase, vérifier qu'on sait répondre **sans regarder le code** :
 
 ---
 
-> **Fin du document.** Prochaine étape : attendre le feu vert pour l'implémentation (Phase 0 puis Phase 1), avec revue du code commenté entre chaque phase.
+> **Fin du document.** Le programme décrit ici est entièrement implémenté dans ce dépôt : lance-le avec `cargo run`, relis ce guide au fil du code, et coche le journal au fil de tes propres relectures.
