@@ -44,6 +44,20 @@ Mais ce RPG est avant tout un **prétexte pédagogique** : il sert de support co
 
 ---
 
+**La structure du guide, et pourquoi.** Au-delà de la table des matières, voici comment les dix-huit sections s'organisent et pourquoi elles se suivent dans cet ordre.
+
+- **Poser le cadre (§0 à §2).** §0 te donne le mode d'emploi — les six phases, deux parcours de lecture, les conventions de commentaires et les commandes Cargo utiles —, §1 vérifie tes outils et fixe la structure de dossiers visée, et §2 déplace le regard : la POO en Rust ne passe pas par l'héritage, mais par la composition, les traits et le polymorphisme assuré par les génériques ou `dyn Trait`.
+- **Apprendre les concepts (§3 et §7).** §3 réunit quatorze fiches courtes, chacune illustrée par un extrait du projet et reliée au fichier réel où le concept vit ; §7 isole les mêmes notions dans des exemples autonomes exécutables (`cargo run --example …`), dont un exemple commenté de bout en bout. Les deux se lisent par petits bouts, au gré des besoins.
+- **Concevoir le jeu (§4 à §6).** §4 fixe les règles — boucle de jeu, classes, progression, combat, objets, monde, quêtes, sauvegarde — et délimite le périmètre du MVP ; §5 en tire l'architecture (arborescence, dépendances entre modules, décisions d'architecture) ; §6 détaille l'API publique et les choix d'implémentation module par module. C'est le cœur conceptuel du guide : les règles du jeu expliquent pourquoi le code est découpé ainsi.
+- **Construire (§8 à §10).** §8 découpe la réalisation en six phases compilables et testables, avec pour chacune les fichiers, les concepts et le critère d'acceptation ; §9 explique comment les tests sont organisés (pyramide, RNG déterministe, test d'intégration, doc tests) ; §10 fixe les conventions de nommage, de commentaire, de formatage et de documentation que clippy et rustfmt vérifient.
+- **Consulter (§11 à §17).** §11 apprend à lire les erreurs du compilateur, §12 recense les pièges classiques et leurs remèdes, §13 définit le vocabulaire technique, §14 relie chaque chapitre du Rust Book à une fiche et à un fichier, §15 répond aux questions fréquentes, §16 propose une auto-évaluation par thème et §17 un journal de progression à cocher. Ces chapitres sont faits pour être feuilletés régulièrement, pas seulement à la fin.
+
+L'ordre est délibéré. Les concepts (§3) précèdent la conception du jeu (§4) pour que chaque notion Rust s'apprenne sur un extrait court, sans attendre toutes les règles ; ces règles viennent ensuite, puis l'architecture (§5) et les spécifications (§6) montrent comment elles se traduisent en modules. Les exemples autonomes (§7) prolongent §3 et se lancent juste avant d'attaquer le plan de construction (§8) ; chaque phase du plan s'appuie ensuite sur les tests (§9) et les conventions (§10).
+
+Enfin, ne garde pas les sections 11 à 17 pour la fin et n'hésite pas à y sauter régulièrement, même en cours de lecture ou de code : elles sont faites pour être consultées par petits bouts. Quand une erreur pointe, qu'un terme échappe ou qu'une question se pose, le glossaire (§13), la correspondance avec le Rust Book (§14), les pièges (§12) ou la FAQ (§15) répondent souvent en quelques lignes. Les deux parcours de §0.2 déclinent cette carte selon que tu préfères comprendre avant de coder ou apprendre au fil du code.
+
+---
+
 ## 0. Comment utiliser ce guide
 
 **Les phases d'implémentation.** Le projet se construit en six phases (0 à 5), et une seule règle les gouverne : à la fin de chaque phase, le dépôt compile et les tests passent. Elles se succèdent dans cet ordre :
