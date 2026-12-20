@@ -10,7 +10,7 @@
 | **Crate** | `example` (renommable en `mini-rpg`, sans impact sur le code) |
 | **Édition Rust** | 2024 (rustc ≥ 1.85 ; 1.86 recommandé pour `get_disjoint_mut`/upcasting) |
 | **Dépendances prévues** | `rand`, `serde`, `serde_json`, `thiserror` |
-| **Découpage** | 5 phases, chacune compilable et testable |
+| **Découpage** | 6 phases (0 à 5), chacune compilable et testable |
 | **Objectif pédagogique** | Ownership, borrowing, lifetimes, traits, generics, trait objects, enums, pattern matching, modules, erreurs, serde |
 
 ---
@@ -38,9 +38,26 @@
 
 ---
 
+**Le projet en deux mots.** Ce dépôt contient un **RPG en ligne de commande** : tu joues Aria, une guerrière qui explore six zones (Village, Forêt, Routes, Ruines, Cavernes, Donjon), combat gobelins, loups et autres créatures au tour par tour, équipe son inventaire, accomplit deux quêtes, et finit par affronter le Dragon de cendre — le tout au clavier, avec des commandes texte (`look`, `go nord`, `attack 0`…).
+
+Mais ce RPG est avant tout un **prétexte pédagogique** : il sert de support concret pour apprendre Rust, et en particulier « faire de la POO en Rust » — composition plutôt qu'héritage, traits plutôt qu'interfaces, ownership et borrowing, génériques et trait objects. Chaque règle du jeu illustre un concept du langage, et le code est abondamment commenté pour lier les deux. Le guide que tu lis décrit ce programme pas à pas ; le code, entièrement implémenté, vit dans ce dépôt.
+
+---
+
 ## 0. Comment utiliser ce guide
 
-Cette section te dit à qui le guide s'adresse, comment le lire et quelles conventions il suit. Deux minutes de lecture, et tu sauras où chercher quoi.
+**Les phases d'implémentation.** Le projet se construit en six phases (0 à 5), et une seule règle les gouverne : à la fin de chaque phase, le dépôt compile et les tests passent. Elles se succèdent dans cet ordre :
+
+- **Phase 0 — Mise en place** (~15 min) : mise à jour de `Cargo.toml`, création de l'arborescence et des modules vides. À la fin, le squelette compile.
+- **Phase 1 — Fondations** (2–3 h) : erreurs typées, traits de base (`Entity`, `Combatant`, `Item`…), dés à RNG injecté, prelude minimal. À la fin, les briques de base sont testées et les premiers exemples pédagogiques tournent.
+- **Phase 2 — Entités, objets et inventaire** (3–4 h) : personnages (`Player`, `Enemy`, `Npc`), objets concrets, sac et équipement. À la fin, on sait créer un joueur, l'équiper et le soigner.
+- **Phase 3 — Systèmes de jeu** (4–6 h) : combat au tour par tour, quêtes pilotées par événements, carte du monde. À la fin, combat et exploration se déroulent en tests, sans I/O.
+- **Phase 4 — Boucle de jeu et I/O** (2–3 h) : parsing des commandes, boucle de `Game`, point d'entrée du binaire, test d'intégration. À la fin, le jeu devient jouable au clavier.
+- **Phase 5 — Sauvegarde et finitions** (2–3 h) : sauvegarde et chargement JSON, commande `save`, README. À la fin, on peut quitter et reprendre la partie.
+
+Le détail de chaque phase — fichiers à créer, concepts mis en œuvre, tests attendus, critère d'acceptation — est dans la section 8. Dans la suite du guide, « Phase 1 », « Phase 2 »… renvoient toujours à ce découpage.
+
+Cette section te dit ensuite à qui le guide s'adresse, comment le lire et quelles conventions il suit. Deux minutes de lecture, et tu sauras où chercher quoi.
 
 ### 0.1 À qui s'adresse ce guide
 
