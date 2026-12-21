@@ -177,6 +177,8 @@ Tu n'as pas encore rencontré la plupart des types et des erreurs cités dans la
 
 Si un jour tu repères une incohérence dans une documentation ou dans ton propre code, cherche quelle règle elle viole : c'est souvent là que se cache la leçon la plus utile.
 
+> **À consulter** : les codes d'erreur de ce tableau (`E0382`, `E0502`…) sont détaillés au §11, et les pièges qu'ils illustrent sont regroupés par thème au §12.
+
 ---
 
 ## 1. Mise en place
@@ -291,6 +293,8 @@ cargo check   # doit réussir sur le "Hello, world!" ou sur le dépôt final
 
 Si tu pars du dépôt final, cette commande vérifie l'ensemble du projet. Sinon, elle vérifie d'abord le crate minimal créé à l'étape précédente.
 
+> **À consulter** : si `cargo check` échoue, lis d'abord le premier message — la méthode et les codes d'erreur fréquents sont au §11.
+
 ---
 
 ## 2. Rust et la POO
@@ -314,6 +318,8 @@ Rust n'a ni classes ni héritage. Et pourtant, on y fait très bien de la POO : 
 | **Surcharge d'opérateurs** | Oui | ✅ Via traits (`Add`, `Index`, `Deref`…) |
 
 Les deux sections suivantes montrent les transformations les plus importantes : l'héritage devient composition (§2.2), et le polymorphisme se répartit entre trois outils (§2.3).
+
+> **À consulter** : la FAQ (§15) revient sur ce malentendu en questions-réponses (« Pourquoi pas de classes ? », « Pourquoi `Box<dyn Trait>` et pas `dyn Trait` tout seul ? »).
 
 ### 2.2 Héritage → composition
 
@@ -460,11 +466,15 @@ Cinq règles résument ce chapitre ; tu les verras appliquées partout dans le c
 4. **Choisis `&self` par défaut**, `&mut self` quand la méthode modifie l'objet, et `self` seulement quand elle doit consommer la valeur.
 5. **Traite les erreurs comme des valeurs** : une opération faillible retourne `Result<T, E>`, et Rust n'a pas d'exceptions.
 
+> **À consulter** : ces règles ont leur revers au §12 (les pièges), et leur version questions-réponses au §15 ; les questions d'architecture du §16 permettent de vérifier que tu les as retenues.
+
 ---
 
 ## 3. Concepts Rust illustrés
 
 Chaque fiche ci-dessous présente un concept Rust, l'illustre avec du code **du projet**, puis le relie au fichier réel de la section 6 où il vit. Les fiches se lisent indépendamment, mais elles suivent un ordre logique : posséder (§3.1), prêter (§3.2), garantir la validité (§3.3), structurer et modéliser (§3.4 à §3.6), partager des comportements (§3.7 à §3.9), organiser le code (§3.10), gérer les erreurs (§3.11) et enfin les mécanismes de confort (§3.12, §3.13). Les exemples emploient déjà le vocabulaire du jeu (`Character`, `World`, `Command`, `InventoryItem`…) : tu peux suivre une fiche sans connaître le détail du projet ; sa conception est présentée en §4, son architecture en §5 et ses modules en §6.
+
+> **À consulter** : si un terme technique échappe, le glossaire (§13) le définit ; la table §14 relie chaque fiche au chapitre du Rust Book, la FAQ (§15) répond aux questions fréquentes et le §16 te permet de t'auto-évaluer.
 
 ### 3.1 Ownership — le socle
 
@@ -522,6 +532,8 @@ consume(potion2);
 > Précision sur l'exemple : `consume` prend la valeur par move ; dans le vrai jeu, `Consumable::consume` prend `self: Box<Self>` (voir §3.9), et `Potion` dérive `Clone` (voir §6.6). Cloner avant de consommer crée donc bien deux exemplaires indépendants.
 
 > **RUST BOOK** : ch. 4.1 (What is Ownership?).
+>
+> **À consulter** : le code `E0382` est détaillé au §11 ; le piège « je clone pour faire taire le compilateur » est au §12.1, et la FAQ (§15) dit quand `clone()` est acceptable.
 
 ### 3.2 Borrowing — prêter sans donner
 
@@ -604,6 +616,8 @@ player.character.hp -= 10;
 ```
 
 > **RUST BOOK** : ch. 4.2 (References and Borrowing).
+>
+> **À consulter** : `E0502` et `E0499` sont dans le tableau du §11 ; le §12.6 montre comment résoudre les conflits d'emprunt par l'architecture plutôt que par des conteneurs magiques.
 
 ### 3.3 Lifetimes — des références qui restent valides
 
@@ -682,6 +696,8 @@ Ici, le compilateur interdit de garder une `Quest` vivante après le `Location` 
 - **Écrire des lifetimes « partout »** : c'est le symptôme d'un design à revoir — préfère posséder les données ou utiliser des identifiants.
 
 > **RUST BOOK** : ch. 10.3 (Validating References with Lifetimes).
+>
+> **À consulter** : `E0106` est au §11 ; la FAQ (§15) résume pourquoi les quêtes du projet préfèrent des identifiants à des lifetimes, et le §12.6 en fait un remède général aux conflits d'emprunt.
 
 ### 3.4 Structs et `impl`
 
@@ -807,6 +823,8 @@ match find_item(&player.inventory, "Potion de soin") {
 `Result<T, E>` est aussi un enum : `Ok(T)` ou `Err(E)`. C'est pourquoi le `?` fonctionne partout (détail en §3.11).
 
 > **RUST BOOK** : ch. 6 (Enums and Pattern Matching).
+>
+> **À consulter** : le piège des types « stringly-typed » — représenter des variantes par des chaînes au lieu d'un `enum` — est au §12.3.
 
 ### 3.6 Pattern matching
 
@@ -915,6 +933,8 @@ pub trait Combatant: Entity {
 **Quand utiliser une méthode par défaut ?** Quand l'algorithme est le même pour tous, mais repose sur des primitives que chaque type fournit (`is_alive` repose sur `current_hp`).
 
 > **RUST BOOK** : ch. 10.2 (Traits: Defining Shared Behavior).
+>
+> **À consulter** : les erreurs de traits (`E0277`, `E0038`, `E0119`) sont au §11, et le piège de l'abstraction prématurée — un trait avant deux implémentations réelles — est au §12.4.
 
 ### 3.8 Generics — le polymorphisme à coût nul
 
@@ -1038,6 +1058,8 @@ pub trait Consumable: Item {
 **Quand préférer un enum à `dyn Trait` ?** Quand l'ensemble des variantes est **fermé** et connu du code (items, commandes, événements) : pas d'allocation, match exhaustif, sérialisation facile. On utilise `dyn` quand le jeu de types doit rester **ouvert** (plugins, extensions).
 
 > **RUST BOOK** : ch. 18.2 (Using Trait Objects That Allow for Values of Different Types), édition actuelle.
+>
+> **À consulter** : object safety, DST, fat pointer et vtable sont définis au glossaire (§13) ; `E0038` est au §11, et la FAQ (§15) répond à « Pourquoi `Box<dyn Trait>` et pas `dyn Trait` tout seul ? » et « Pourquoi `self: Box<Self>` pour consommer un objet ? ».
 
 ### 3.10 Modules et visibilité
 
@@ -1094,6 +1116,8 @@ pub use crate::traits::{
 > **CONCEPT** : `prelude` ne crée aucune dépendance magique ; c'est juste un module dont on ré-exporte publiquement des éléments. En Phase 1, `prelude.rs` reste minimal : on n'y ré-exporte que les types déjà définis (les types `game`/`items` arrivent ensuite) ; il est complété en Phase 4.
 
 > **RUST BOOK** : ch. 7 (Managing Growing Projects with Packages, Crates, and Modules).
+>
+> **À consulter** : crate, module, prelude et visibilité sont définis au glossaire (§13) ; la FAQ (§15) explique pourquoi le projet a un `lib.rs` en plus de `main.rs`.
 
 ### 3.11 Gestion d'erreurs
 
@@ -1185,6 +1209,8 @@ pub fn player_equip(player: &mut Player, index: usize) -> Result<String> {
 **Quand `panic!` ?** Uniquement pour des invariants impossibles : `unreachable!`, un index hors bornes d'une constante connue, ou un test. Quant à `unwrap()` et `expect()`, ils sont acceptables dans les tests et les prototypes, mais à éliminer du code de jeu.
 
 > **RUST BOOK** : ch. 9 (Error Handling).
+>
+> **À consulter** : le piège d'`unwrap()` dans le code de jeu est au §12.5, et la FAQ (§15) justifie le choix de `thiserror` plutôt qu'`anyhow` dans le cœur.
 
 ### 3.12 Derive et traits standards
 
@@ -1293,6 +1319,8 @@ impl SharedLog {
 **Règle** : `Rc<RefCell<T>>` est un dernier recours, pas un outil par défaut. Si le borrow checker bloque, c'est souvent le signe qu'une donnée devrait être possédée à un autre endroit.
 
 > **RUST BOOK** : ch. 15 (Smart Pointers), en particulier 15.4 et 15.5.
+>
+> **À consulter** : le piège « `Rc<RefCell<T>>` partout » est au §12.2, et la checklist anti-piège du §12.7 t'aide à vérifier avant chaque commit.
 
 ### 3.14 Récapitulatif : concept → fichier → exemple
 
@@ -1313,6 +1341,8 @@ Pour te repérer dans le code du projet, ce tableau relie chaque concept à ses 
 | Erreurs / `?` | `errors.rs`, tous les systèmes | `06_errors.rs` |
 | Derive | `items/*`, `game/entity.rs` | `02_structs_enums.rs` |
 | Interior mutability | *évité dans le cœur* | — (voir §3.13) |
+
+> **À consulter** : transforme ce récapitulatif en révision active avec les questions du §16, et retrouve chaque concept dans le Rust Book grâce à la table §14.
 
 ---
 
@@ -1557,6 +1587,8 @@ pub enum GameEvent {
 ```
 
 > **Choix assumé** : les objectifs référencent des **identifiants** (pas des `&Location`). Cela évite les lifetimes dans tout le jeu et rend la sauvegarde triviale — la variante avec références est montrée dans `examples/05_lifetimes.rs` (voir §3.3). `GameEvent` est défini ici et ré-exporté par `game/mod.rs`.
+>
+> **À consulter** : la FAQ (§15) reprend ce choix en trois lignes (« Pourquoi mes quêtes n'utilisent-elles pas de lifetimes ? »), et le §12.6 en fait un remède général aux conflits d'emprunt.
 
 ---
 
@@ -1705,6 +1737,8 @@ Pour finir, une frontière claire : ce que le MVP couvre, et ce que tu pourrais 
 - Éditeur de monde via fichiers TOML ;
 - Système de plugins (`dyn` chargé dynamiquement).
 
+> **À consulter** : parmi ces extensions, `Rc<RefCell>` est le contre-exemple détaillé en §3.13 et le piège du §12.2 — à n'employer qu'en connaissance de cause ; les plugins `dyn` renvoient à la fiche §3.9.
+
 ---
 
 ## 5. Architecture du projet
@@ -1847,11 +1881,15 @@ Un ADR (Architecture Decision Record) consigne une décision technique, sa justi
 | AD-9 | **RNG injecté** (`Dice<R: Rng>`, `Game::new_seeded`) | tests déterministes sans variable globale | `rand::rng()` global |
 | AD-10 | `lib.rs` + `main.rs` mince | tests d'intégration et doc tests importent `rust_tale::…` | tests dans `main.rs` uniquement |
 
+> **À consulter** : plusieurs décisions répondent directement aux pièges du §12 (clone réflexe, `Rc<RefCell>`, abstractions prématurées) et à la FAQ (§15) : quêtes par IDs (AD-2), `thiserror` plutôt qu'`anyhow` (AD-6), `lib.rs` + `main.rs` (AD-10).
+
 ---
 
 ## 6. Spécifications des modules
 
 > Cette section décrit l'API **publique** de chaque module et les choix d'implémentation, module par module. Les extraits de code ci-dessous sont la référence de conception ; le code final du dépôt en est la version commentée et testée. Pour chaque module, tu trouveras sa responsabilité, ses types publics, et les règles à respecter.
+>
+> **À consulter** : si un extrait produit une erreur de compilation ou paraît obscur, le §11 t'apprend à lire le message du compilateur, et le glossaire (§13) définit les termes employés.
 
 ### 6.1 `errors.rs`
 
@@ -1952,6 +1990,8 @@ pub enum SaveError {
 ```
 
 **Tests.** Trois familles de tests couvrent ce fichier : la conversion par `?` d'une erreur interne vers `GameError` (`InventoryError`, `SaveError`) et de `UseError` vers `InventoryError` ; l'exactitude des messages `Display` en français ; et le fait que `ParseError` n'appartient pas à `GameError` — la boucle de jeu l'affiche elle-même, sans la propager.
+
+> **À consulter** : la FAQ (§15) justifie le choix de `thiserror` plutôt qu'`anyhow`, et le §12.5 rappelle pourquoi `unwrap()` reste hors du code de jeu.
 
 ### 6.2 `traits/entity.rs`
 
@@ -2306,6 +2346,8 @@ impl Equippable for Weapon {
 - `quest_item.rs` (`//! Objet de quête non consommable.`) : `QuestItem { name, description }`, `QuestItem::new(name, description)`, impl `Item` (nom, description, blueprint `Quest`) — pas de trait `Consumable`/`Equippable`.
 
 **Point d'attention.** Le trait `Item` exige `blueprint(&self) -> ItemBlueprint` : chaque type concret fournit son variant, et `InventoryItem` délègue. C'est ce qui rend possible `SaveData` sans `Any` ni downcast (voir §3.9 et §4.9).
+
+> **À consulter** : les noms canoniques (`POTION_NAME`, `MOON_HERB_NAME`, `CRYPT_KEY_NAME`) sont la réponse du projet au piège des types « stringly-typed » (§12.3), avec la nuance assumée qui y est détaillée.
 
 ### 6.7 `game/entity.rs`
 
@@ -3469,6 +3511,8 @@ impl Default for Game {
 - **`enter_location`** : si `id == LocationId(6)` et `!boss_defeated`, déclencher un combat immédiat contre `Enemy::new(EnemyKind::Dragon)`, sans tirage aléatoire. Sinon, si `encounter_chance > 0`, tirer `dice.percent(chance)` ; en cas de succès, choisir l'ennemi d'index `dice.roll(enemies.len() as u32) as usize - 1` (rien si `enemies` est vide ou si la chance est nulle). Après une victoire sur le Dragon, `after_combat` met `boss_defeated` à vrai.
 
 > **CONCEPT** : `&mut impl Write` passé en paramètre à chaque helper — pas de stockage d'une référence dans `Game`, donc pas de lifetime à gérer. Le paramètre `reader` évite aussi de masquer le module `input` (`crate::systems::input::parse`).
+>
+> **À consulter** : l'I/O injectée est ce qui rend le jeu testable — la FAQ (§15) résume l'idée (« Comment tester un jeu interactif ? »), et le §9.4 montre un test complet.
 
 ### 6.13 `systems/dice.rs`
 
@@ -3783,6 +3827,8 @@ pub use crate::traits::{
 > **Pourquoi `lib.rs` ?** Un crate binaire seul n'est pas importable : `tests/game_flow.rs` (`use rust_tale::game::Game;`), les doc tests et `main.rs` lui-même ont besoin de la bibliothèque. `main.rs` reste mince et ne redéclare pas les modules (`mod errors;` etc. y sont interdits/doublonnés une fois `lib.rs` en place).
 >
 > **Nommage du crate** : le paquet s'appelle `rust-tale` ; Cargo en dérive l'identifiant de crate `rust_tale`, utilisé par les imports externes (`use rust_tale::…`) dans `main.rs`, `tests/` et les doc tests. À l'intérieur du crate, `crate::…` ne dépend pas du nom du paquet.
+>
+> **À consulter** : la FAQ (§15) répond aussi à « Pourquoi un `lib.rs` en plus de `main.rs` ? ».
 
 ## 7. Exemples pédagogiques
 
@@ -3809,6 +3855,8 @@ Chaque exemple vise un concept précis ; la colonne « À observer » dit où re
 | `04_generics_vs_dyn.rs` | 3 versions d'une même fonction | generics, `dyn`, enum ; object safety |
 | `05_lifetimes.rs` | références retournées, `Quest<'world>` | elision, `PhantomData` |
 | `06_errors.rs` | `Result`, `?`, `thiserror`, `From` | une mini-sauvegarde qui échoue proprement |
+
+> **À consulter** : les codes d'erreur commentés dans les exemples (`E0382`, `E0502`, `E0038`) sont détaillés au §11, et la table §14 relie chaque exemple au chapitre du Rust Book correspondant.
 
 ### 7.3 Exemple type — `04_generics_vs_dyn.rs`
 
@@ -3917,7 +3965,7 @@ fn main() {
 }
 ```
 
-> **EXERCICE** : ajouter une méthode générique `fn compare<T>(&self, other: &T)` au trait, constater l'erreur E0038, puis corriger avec `&dyn Fighter` ou `where Self: Sized`.
+> **EXERCICE** : ajouter une méthode générique `fn compare<T>(&self, other: &T)` au trait, constater l'erreur E0038 (voir §11), puis corriger avec `&dyn Fighter` ou `where Self: Sized`.
 
 ---
 
@@ -3925,7 +3973,7 @@ fn main() {
 
 Le projet se construit en six phases, chacune livrant quelque chose de compilable et de testable. Pour chaque phase, tu trouveras l'objectif, les fichiers à créer, les concepts mis en œuvre, les tests attendus et un critère d'acceptation.
 
-> **Rituel de fin de phase** : une phase n'est terminée que si ces quatre commandes passent sans erreur — `cargo check`, `cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check`.
+> **Rituel de fin de phase** : une phase n'est terminée que si ces quatre commandes passent sans erreur — `cargo check`, `cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check`. Si une commande échoue, lis l'erreur avec la méthode du §11 et vérifie la checklist du §12.7 avant de committer ; coche ensuite le journal (§17) et passe l'auto-évaluation (§16) sur les thèmes de la phase.
 
 ### Phase 0 — Mise en place (15 min)
 
@@ -4172,6 +4220,8 @@ fn seeded_combat_is_reproducible() {
 }
 ```
 
+> **À consulter** : la FAQ (§15) résume ce choix (« Comment rendre les combats reproductibles ? »).
+
 ### 9.4 Test d'intégration — `tests/game_flow.rs`
 
 Le fichier contient cinq scénarios. Voici le premier, en extrait :
@@ -4239,6 +4289,8 @@ Cinq règles gardent la suite de tests utile dans le temps :
 4. **N'écris jamais un test dont le résultat dépend de l'ordre d'itération d'une `HashMap`** — utilise un `BTreeMap` ou trie explicitement.
 5. **Réserve `#[should_panic]` aux invariants documentés** ; partout ailleurs, préfère une valeur de retour vérifiée.
 
+> **À consulter** : la checklist anti-piège avant commit (§12.7) reprend cette discipline, et le journal (§17) te permet de cocher chaque phase dont les tests passent.
+
 ---
 
 ## 10. Conventions de code
@@ -4263,7 +4315,7 @@ Les conventions de nommage de Rust, en un coup d'œil :
 Deux règles gouvernent tous les commentaires du projet :
 
 - **Tout élément public** porte une documentation `///` (rustdoc), et **tout module** commence par une doc `//!`.
-- Les **marqueurs pédagogiques** (`CONCEPT`, `WHY`, `ALTERNATIVE`, `WARNING`, `EXERCICE`, `RUST BOOK`, présentés en §0.3) structurent les commentaires de jeu.
+- Les **marqueurs pédagogiques** (`CONCEPT`, `WHY`, `ALTERNATIVE`, `WARNING`, `EXERCICE`, `RUST BOOK`, présentés en §0.3) structurent les commentaires de jeu ; la table §14 relie le marqueur `RUST BOOK` aux chapitres du livre.
 - **Pas de commentaire qui paraphrase le code** (`i += 1; // incrémente i` ❌) : ce qui se lit ne se commente pas.
 - On commente le **pourquoi**, jamais le quoi.
 
@@ -4287,6 +4339,8 @@ Voici les lints clippy que tu rencontreras le plus souvent, avec leur significat
 | `clippy::new_without_default` | `new()` sans `Default` ; le projet implémente `Default` pour `Game` et `QuestLog` (et `Player::new` prend des arguments, donc n'est pas concerné) |
 | `clippy::large_enum_variant` | variantes de tailles très différentes → `Box` |
 | `clippy::ptr_arg` | `&Vec<T>` au lieu de `&[T]` |
+
+> **À consulter** : les lints attrapent des erreurs de forme ; les pièges de fond (clone réflexe, `unwrap()`, `Rc<RefCell>`) sont au §12, et la checklist §12.7 les résume avant chaque commit.
 
 ### 10.4 Documentation
 
