@@ -12,8 +12,8 @@
 //! remontent via `Result`.
 //! // EXERCICE: ajouter une commande `rest` au Village qui rend 20 PV une
 //! seule fois par visite et vérifier qu'elle reste indisponible en combat.
-//! // RUST BOOK: ch. 7 (Modules), ch. 9.2 (Recoverable Errors) et ch. 17
-//! (Trait Objects / I/O générique).
+//! // RUST BOOK: ch. 7 (Modules), ch. 9.2 (Recoverable Errors), ch. 10.1
+//! (Generic Data Types) et ch. 18.2 (Trait Objects).
 
 pub mod combat;
 pub mod entity;

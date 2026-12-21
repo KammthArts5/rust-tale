@@ -10,7 +10,7 @@
 //! ni de `Self` par valeur dans le trait (sinon erreur E0038).
 //! EXERCICE: ajoute `fn compare<T: Fighter>(&self, other: &T)` au trait et
 //! constate E0038, puis remplace `T` par `&dyn Fighter`.
-//! RUST BOOK: ch. 10.1 (Generics), ch. 10.2 (Traits) et ch. 17.2 (dyn).
+//! RUST BOOK: ch. 10.1 (Generics), ch. 10.2 (Traits) et ch. 18.2 (Trait Objects).
 
 trait Fighter {
     fn name(&self) -> &str;
