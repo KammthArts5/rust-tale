@@ -20,6 +20,8 @@ Rust n'a ni classes ni héritage. Et pourtant, on y fait très bien de la POO : 
 | **Surcharge de méthodes** | Oui | ❌ Non (pas de surcharge par signature : un seul item inhérent par nom ; les comportements distincts passent par des traits) |
 | **Surcharge d'opérateurs** | Oui | ✅ Via traits (`Add`, `Index`, `Deref`…) |
 
+**Le réflexe à changer n'est pas « la POO disparaît », mais le point d'entrée.** Là où Java, C++ ou Python partent d'une hiérarchie de classes — penser « est-un » —, Rust part des données — « a-un » — et des contrats de comportement — « sait faire ». Ce déplacement seul explique la plupart des différences qui suivent : une fois que tu raisonnes en « contient + contrat », la composition et les traits ne sont plus des rustines à l'héritage, mais la manière naturelle de structurer.
+
 Les deux sections suivantes montrent les transformations les plus importantes : l'héritage devient composition ([§2.2](#sec-2.2)), et le polymorphisme se répartit entre trois outils ([§2.3](#sec-2.3)).
 
 > **À consulter** : la FAQ ([§15](15-faq.md)) revient sur ce malentendu en questions-réponses (« Pourquoi pas de classes ? », « Pourquoi `Box<dyn Trait>` et pas `dyn Trait` tout seul ? »).
@@ -87,6 +89,10 @@ impl Entity for Player {
 }
 ```
 
+**Ce que Rust ne fait pas à ta place.** En Java, `extends Character` offre gratuitement toutes les méthodes héritées ; en Rust, rien n'est hérité : il faut écrire la délégation soi-même — ici, quatre méthodes d'une ligne chacune. C'est un choix délibéré du langage : la plomberie explicite rend les comportements partagés et leurs dépendances visibles, au prix de quelques lignes. En contrepartie, l'appel se lit exactement comme en Java : `player.take_damage(5)` compile parce que `Player` implémente `Entity`, peu importe que le code effectif vive dans la méthode par défaut du trait.
+
+Au passage, `current_hp_mut`, intrigante au premier regard, est la clé du dispositif : le trait ne peut pas toucher aux champs des implémentations, donc il réclame deux primitives (lire et muter les PV) et écrit tout le reste — `is_alive`, `take_damage`, `heal` — comme méthodes par défaut au-dessus d'elles.
+
 > **Pourquoi ce choix ?** Avec la composition, chaque structure montre explicitement ce qu'elle contient : les dépendances se lisent dans les champs. Les tests peuvent remplacer un composant isolé, et chaque partie évolue indépendamment. Quant au « problème du diamant » de l'héritage multiple (deux classes qui héritent du même grand-parent et se disputent son code), il n'a simplement plus lieu d'exister.
 >
 > **RUST BOOK** : ch. 18.1 et 18.3 (« Object-Oriented Programming Features ») dans l'édition actuelle du livre ; ces chapitres étaient numérotés 17 avant l'ajout du chapitre asynchrone.
@@ -153,6 +159,8 @@ fn duel_dyn(attacker: &dyn Combatant, defender: &mut dyn Combatant) {
 
 > Note : `Treasure`, `start_combat`, `open_shop` et `open_chest` sont des stubs pédagogiques — l'extrait illustre la forme du dispatch, pas des types du jeu.
 
+La différence entre les deux dernières est invisible à l'appel — `duel(&hero, &mut troll)` dans les deux cas — mais change ce que tu peux faire ailleurs : avec les génériques, le code est spécialisé par type concret, connu à chaque site d'appel ; avec `dyn`, des attaquants de types différents peuvent cohabiter derrière un même paramètre ou dans une même collection, au prix d'une indirection.
+
 | Critère | Enum | Generics | `dyn Trait` |
 |---------|------|----------|-------------|
 | Coût runtime | Tag + table de saut (très léger) | Aucune indirection (monomorphisation) | Indirection + vtable |
@@ -161,6 +169,8 @@ fn duel_dyn(attacker: &dyn Combatant, defender: &mut dyn Combatant) {
 | Taille du binaire | Plus petite | Plus grosse (code dupliqué) | Plus petite |
 | Erreurs à la compilation | Très tôt (match exhaustif) | Très tôt | Tôt (object safety) |
 | Usage typique | États, commandes, items | Hot paths, API génériques | Inventaire, plugins, I/O |
+
+**Dans le jeu, les trois outils cohabitent** : les commandes et les événements sont des enums ([§3.5](03-concepts-rust.md#sec-3.5)), les dés et la boucle d'I/O sont génériques ([§3.8](03-concepts-rust.md#sec-3.8)), et l'équipement passe par des trait objects ([§3.9](03-concepts-rust.md#sec-3.9)). Les deux approches se combinent même : `InventoryItem` est un **enum de trait objects** — un ensemble fermé de catégories (équiper, consommer, quête) dont deux portent des types ouverts (`Box<dyn …>`, alias définis en [§6.5](06-specifications/06.05-traits-dynamic.md)).
 
 Les fiches [§3.5](03-concepts-rust.md#sec-3.5) (enums), [§3.8](03-concepts-rust.md#sec-3.8) (génériques) et [§3.9](03-concepts-rust.md#sec-3.9) (trait objects) reprennent chacun de ces outils avec le code du projet.
 

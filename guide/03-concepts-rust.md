@@ -48,6 +48,18 @@ fn main() {
 
 **Pourquoi cette règle existe.** Rust n'a pas de ramasse-miettes : dès que le propriétaire d'une valeur sort de portée, la mémoire est libérée, de façon déterministe. C'est la règle du propriétaire unique qui permet au compilateur de garantir l'absence de double libération et d'usage après libération, sans aucune vérification à l'exécution. (Les fuites restent possibles si tu les provoques volontairement — `Box::leak`, `std::mem::forget`, un cycle de `Rc` — mais elles ne surviennent jamais « par accident » tant que les règles d'ownership et d'emprunt sont respectées.)
 
+**Sous le capot : pile et tas.** `Weapon` est posé sur la pile, mais son champ `name: String` possède un tampon alloué sur le tas. Déplacer la struct copie les pointeurs et la longueur (quelques octets), **pas** le tampon — et le propriétaire unique garantit qu'un seul responsable libérera ce tampon, exactement une fois, en fin de portée. Une copie profonde ne se produit donc que si tu l'écris explicitement (`clone`) : c'est toute l'économie du modèle.
+
+**Copy vs Clone — la distinction à retenir.** Les deux produisent des copies ; ils ne se distinguent que par la manière :
+
+| | `Copy` | `Clone` |
+|--|--------|---------|
+| Copie | implicite (à l'assignation, à l'appel de fonction) | explicite (`valeur.clone()`) |
+| Types concernés | « plats » : entiers, booléens, `char`, tuples et structs de `Copy` | presque tout : `String`, `Vec`, les structs du jeu |
+| Lien entre eux | impliquer `Copy` exige `Clone` | un type peut être `Clone` sans être `Copy` (`String` !) |
+
+Concrètement, `let b = a;` **déplace** un type `Clone` non-`Copy` (comme `String`) mais **copie** un type `Copy` (comme `u32`). C'est pourquoi le code du jeu passe partout par `&` et clone rarement : cloner un `String` alloue sur le tas, copier un `u32` ne coûte rien.
+
 **Dans le jeu.** Cette règle structure tout :
 - l'inventaire **possède** ses objets (ils vivent dans un `Vec<InventoryItem>`, et meurent avec lui) ;
 - retirer un objet du sac (`Inventory::remove`) le **déplace** vers l'appelant : le sac ne peut plus s'en servir — c'est ainsi que `Player::use_item` sort une potion de l'inventaire avant de la consommer ([§6.7](06-specifications/06.07-game-entity.md)) ;
@@ -92,6 +104,8 @@ Déplacer une valeur à chaque lecture serait insupportable : Rust permet aussi 
 - `&mut T` : emprunt **exclusif** (lecture-écriture) — un seul à la fois, et aucun emprunt partagé simultané.
 
 > **Règle** : à tout instant, soit *N* lecteurs, soit *1* écrivain. Jamais les deux.
+
+**Pourquoi une règle si stricte ?** Parce qu'elle élimine d'un coup deux familles de bugs classiques des langages à pointeurs : muter une donnée pendant que quelqu'un la lit — l'itérateur qui pointe sur un `Vec` qu'on vient de réallouer, par exemple — et les incohérences de lecture. En imposant « soit N lecteurs, soit 1 écrivain », le compilateur garantit qu'aucune lecture ne peut observer une donnée à moitié modifiée, sans verrou ni vérification à l'exécution.
 
 ```rust
 pub struct Player {
@@ -168,6 +182,8 @@ println!("{}", hp);
 player.character.hp -= 10;
 ```
 
+> **Détail qui explique les exemples ✅ :** un emprunt ne vit pas jusqu'à la fin du bloc, mais **de sa création à sa dernière utilisation** (règle dite « NLL », Non-Lexical Lifetimes). Dans le premier exemple, `hp` est lue par le `println!` *après* la mutation : l'emprunt est donc encore vivant à ce moment-là → erreur. Supprime ce `println!` et le même code compile : l'emprunt est terminé avant la mutation.
+
 > **RUST BOOK** : ch. 4.2 (References and Borrowing).
 >
 > **À consulter** : `E0502` et `E0499` sont dans le tableau du [§11](11-erreurs-compilateur.md) ; le [§12.6](12-pieges-et-anti-patterns.md#sec-12.6) montre comment résoudre les conflits d'emprunt par l'architecture plutôt que par des conteneurs magiques.
@@ -198,6 +214,10 @@ impl World {
 ```
 
 `Option<T>` (expliqué en [§3.5](#sec-3.5)) signifie « soit une valeur de type `T`, soit rien » : ici, soit une référence vers le lieu, soit son absence. La différence entre `HashMap` et `BTreeMap` est expliquée avec les collections en [§3.12](#sec-3.12).
+
+Cette signature dit aussi une chose utile : le `&Location` retourné est **branché sur `&self`**. Tant qu'un lieu est emprunté, le `World` ne peut pas être muté (pas d'ajout de lieu ni de PNJ), et cette référence ne peut pas survivre au `World` lui-même.
+
+> **Ce qu'une lifetime n'est pas.** Écrire `'a` ne prolonge ni ne raccourcit la vie d'aucune valeur : les valeurs naissent et meurent selon leur portée, indépendamment des annotations. Une lifetime **décrit une relation** (« cette référence ne vivra pas plus longtemps que ces données ») que le compilateur vérifie ; c'est un outil de lecture, pas un outil de contrôle.
 
 **Pourquoi le projet n'utilise pas `Quest<'world>` partout.** Une quête qui stockerait des `&'world Location` obligerait le `World` à vivre plus longtemps que les quêtes : la sauvegarde et la boucle de jeu se compliqueraient, pour très peu de bénéfice. Le projet utilise donc des **identifiants** (`LocationId(u32)`), comme la plupart des jeux (architecture ECS, « Entity Component System »). Les lifetimes restent pratiquées là où elles sont naturelles : dans les méthodes qui retournent des références.
 
@@ -306,6 +326,19 @@ impl Character {
 - La **mise à jour de struct** `Character { hp: 50, ..old_character }` reprend tous les champs de `old_character` sauf ceux cités explicitement (syntaxe `..`).
 - **Pas de surcharge** : deux `fn heal` de signatures différentes dans le même `impl` sont interdites — pour varier le comportement, utilise des traits ([§3.7](#sec-3.7)).
 
+**Trois formes de structs.** Le projet utilise les trois :
+
+```rust
+pub struct Weapon {              // nommée : champs nommés, le cas courant
+    pub name: String,
+    pub attack: u32,
+}
+pub struct LocationId(pub u32);  // tuple : un champ anonyme — le « newtype »
+pub struct World;                // unit : aucun champ — marqueur de type (examples/05_lifetimes.rs)
+```
+
+La forme tuple est la façon idiomatique de créer un **identifiant typé** : `LocationId(1)` et un simple `u32` ne sont pas interchangeables, ce qui empêche de passer un identifiant de PNJ là où un identifiant de lieu est attendu — c'est exactement le mécanisme qu'utilisent les quêtes ([§6.10](06-specifications/06.10-game-quest.md)). Enfin, chaque champ porte sa propre visibilité, indépendamment du `pub` de la struct : dans le projet, `Player` expose ses champs en `pub` par simplicité ([§6.7](06-specifications/06.07-game-entity.md)), tandis que `Inventory` garde `items` et `equipped` privés et ne passe que par ses méthodes ([§6.8](06-specifications/06.08-game-inventory.md)) — l'encapsulation du [§3.10](#sec-3.10) appliquée aux données.
+
 **Dans le jeu.** `Character` est **partagé par composition** entre `Player` et `Enemy` — c'est le cœur de la leçon « composition plutôt qu'héritage ». `Npc` n'a pas de PV : il ne contient que son identité et ses dialogues.
 
 > **RUST BOOK** : ch. 5 (Using Structs to Structure Related Data).
@@ -314,7 +347,7 @@ impl Character {
 
 « La commande saisie est un déplacement, ou une attaque, ou un dialogue… » En Java, tu modéliserais cela par une classe abstraite et des sous-classes ; Rust fait plus simple avec un seul type.
 
-**Définition.** Un `enum` est une valeur qui est **exactement l'une** de plusieurs variantes, chaque variante pouvant porter des données. C'est l'outil de prédilection de Rust pour modéliser un domaine.
+**Définition.** Un `enum` est une valeur qui est **exactement l'une** de plusieurs variantes, chaque variante pouvant porter des données — on parle de « type somme » ou d'« union discriminée ». C'est l'outil de prédilection de Rust pour modéliser un domaine.
 
 Les dérivations `serde::Serialize` et `serde::Deserialize` que tu croises ci-dessous sont expliquées en [§3.12](#sec-3.12) et [§4.9](04-conception-du-jeu.md#sec-4.9).
 
@@ -358,7 +391,7 @@ pub enum GameEvent {
 }
 ```
 
-**Pourquoi pas de `null` ?** L'absence est un cas à part entière, modélisé par `Option<T>` :
+**Pourquoi pas de `null` ?** En Java ou en C#, une référence « non renseignée » existe à tout instant, et un seul oubli de vérification produit une exception à l'exécution. Rust n'a pas de `null` : l'absence est un cas à part entière, modélisé par l'enum standard `Option<T>`, qui vaut soit `Some(valeur)`, soit `None`. La conséquence décisive : une valeur de type `T` n'est **jamais** absente — seul un `Option<T>` peut l'être, et le compilateur oblige à traiter le cas `None` avant d'accéder à la valeur.
 
 Le `match` ci-dessous sera détaillé en [§3.6](#sec-3.6) ; retiens pour l'instant qu'il sélectionne un cas selon des motifs.
 
@@ -377,6 +410,8 @@ match find_item(&player.inventory, "Potion de soin") {
 ```
 
 `Result<T, E>` est aussi un enum : `Ok(T)` ou `Err(E)`. C'est pourquoi le `?` fonctionne partout (détail en [§3.11](#sec-3.11)).
+
+Comme une struct, un enum peut avoir un bloc `impl` : le projet y implémente le trait `FromStr` pour `Direction` et `EquipmentSlot` ([§6.14](06-specifications/06.14-systems-input.md)), ce qui permet de convertir une saisie utilisateur en valeur de l'enum.
 
 > **RUST BOOK** : ch. 6 (Enums and Pattern Matching).
 >
@@ -427,6 +462,21 @@ match event {
     _ => {}
 }
 ```
+
+**Le vocabulaire des motifs**, en un tableau :
+
+| Motif | Exemple | Signification |
+|-------|---------|---------------|
+| littéral | `1`, `"look"` | valeur exacte |
+| variante | `Command::Go(direction)` | variante d'enum, en liant son contenu |
+| intervalle | `1..=6`, `1..` | plage de valeurs |
+| alternative | `Dragon \| Ogre` | l'un **ou** l'autre |
+| liaison `@` | `kind @ (A \| B)` | teste **et** lie la valeur |
+| garde | `Attack(t) if *t == 0` | condition supplémentaire |
+| joker | `_`, `..` | « le reste », sans lier |
+| tuple / struct | `(x, y)`, `Player { character, .. }` | déstructuration |
+
+**Pourquoi l'exhaustivité est un cadeau.** Le jour où une commande s'ajoute à `Command` — disons une variante `Craft` —, le compilateur **liste tous les `match` qui ne couvrent pas la nouvelle variante** : impossible d'oublier un site. Dans la plupart des autres langages, un cas oublié se découvre à l'exécution, ou pas du tout. C'est la même logique que le type somme : le modèle évolue sous la surveillance du compilateur.
 
 **Dans le jeu.** Le pattern matching pilote presque tout : le parsing des commandes, la résolution des actions de combat, la progression des objectifs de quête et l'affichage des objets.
 
@@ -488,7 +538,13 @@ pub trait Combatant: Entity {
 | `impl MonTrait for TypeExterne` | ✅ |
 | `impl TraitExterne for TypeExterne` | ❌ (orphan rule) |
 
+**Un trait est un contrat, pas une classe de base.** Un trait ne contient **aucune donnée** : impossible d'y déclarer un champ. Les données vivent dans la struct (ici, `Character`), le comportement dans le trait — c'est la répartition propre à la composition. Corollaire : une méthode par défaut ne peut utiliser que les méthodes du contrat lui-même — `is_alive` repose sur `current_hp`, pas sur un champ `hp`.
+
+**Supertrait.** `pub trait Combatant: Entity` signifie « tout `Combatant` est aussi un `Entity` » : il faut implémenter `Entity` pour implémenter `Combatant`, et une valeur `&dyn Combatant` est utilisable partout où `&dyn Entity` est attendue (conversions ascendantes — « upcasting » — stables depuis Rust 1.86 ; le repli pour 1.85 est décrit en [§14](14-correspondance-rust-book.md)).
+
 **Quand utiliser une méthode par défaut ?** Quand l'algorithme est le même pour tous, mais repose sur des primitives que chaque type fournit (`is_alive` repose sur `current_hp`).
+
+**Piège fréquent : le trait doit être importé.** Les méthodes d'un trait ne sont visibles que si le trait est dans la portée : sans `use crate::traits::Item;`, appeler `item.name()` sur un `InventoryItem` ne compile pas (`E0599`, voir [§11](11-erreurs-compilateur.md)), même si le type implémente bien le trait — c'est déjà croisé en [§3.5](#sec-3.5).
 
 > **RUST BOOK** : ch. 10.2 (Traits: Defining Shared Behavior).
 >
@@ -534,12 +590,13 @@ impl Game {
 }
 ```
 
-**Syntaxes équivalentes :**
+**Trois écritures, deux sémantiques.** Pour un **paramètre**, `T: Clone` et `impl Clone` sont équivalents : le site d'appel choisit le type concret. Pour une **valeur de retour**, non — et c'est l'erreur la plus fréquente : `-> impl Clone` ne signifie pas « n'importe quel type Clone », mais « **un seul** type concret, fixé par le corps de la fonction, que l'appelant ne connaît que par son contrat ». C'est le bon outil quand le type exact est un détail d'implémentation ; c'est le mauvais choix si l'appelant doit choisir le type — alors, paramètre générique.
 
 ```rust
-fn a<T: Clone>(x: T) -> T { x.clone() }
-fn b<T>(x: T) -> T where T: Clone { x.clone() }
-fn c(x: impl Clone) -> impl Clone { x }   // impl Trait (argument / retour)
+fn a<T: Clone + Debug>(x: T) -> T { x.clone() }         // bornes multiples avec +
+fn b<T>(x: T) -> T where T: Clone + Debug { x.clone() } // where : mêmes bornes, plus lisible
+fn c(x: impl Clone) -> impl Clone { x }                 // argument générique ;
+                                                        // retour = UN type concret
 ```
 
 **Monomorphisation — ce que fait le compilateur :**
@@ -601,6 +658,8 @@ Le choix `BTreeMap` plutôt que `HashMap` est détaillé avec les collections en
   la stack        méthodes             le tas          méthodes
 ```
 
+**Le prix du `dyn`.** Chaque appel via un trait object passe par la vtable : une indirection de plus qu'un appel statique — invisible pour un jeu tour par tour, réelle pour du code très chaud. La règle pratique du projet : si le type concret est connu à la compilation, préfère le type direct ou le générique ([§3.8](#sec-3.8)) ; garde `dyn` pour les collections hétérogènes et les frontières ouvertes — l'inventaire, l'I/O injectée.
+
 **Object safety — le piège n°1.** Un trait ne peut devenir `dyn Trait` que si toutes ses méthodes sont « object-safe » :
 
 ```rust
@@ -661,6 +720,8 @@ mod entity;
 mod item;
 mod dynamic;
 ```
+
+**Deux verbes à ne pas confondre.** `mod entity;` **déclare** le module (et le rattache au fichier `traits/entity.rs`) ; `pub use self::entity::Entity;` **ré-exporte** un élément existant, pour que les utilisateurs écrivent `rust_tale::traits::Entity` au lieu de `rust_tale::traits::entity::Entity`. Le premier construit l'arborescence, le second en lisse l'accès — c'est pourquoi `mod` est privé par défaut tandis que les ré-exports sont `pub`. Pour les chemins, trois préfixes suffisent : `crate::…` part de la racine du crate, `super::…` remonte au module parent, `self::…` reste dans le module courant (c'est lui qu'utilisent les ré-exports ci-dessus).
 
 | Visibilité | Accessible depuis |
 |------------|-------------------|
@@ -772,6 +833,14 @@ pub enum UseError {
 
 **Avec `thiserror`.** `#[derive(Debug, Error)]` utilise le derive `Error` du crate `thiserror`. `#[error("...")]` génère l'implémentation de `Display` et fournit le message affiché ; `#[from]` génère `impl From<E>` et permet à `?` de convertir automatiquement l'erreur interne en variante englobante. `Debug` reste requis par le trait `Error`.
 
+**La chaîne de conversions du projet, en un coup d'œil :**
+
+```text
+UseError ──#[from]──► InventoryError ──#[from]──► GameError ──?──► retour de fonction
+SaveError ──────────────────#[from]─────────────────────► GameError
+ParseError   (hors GameError : affichée par la boucle de jeu, cf. §6.14)
+```
+
 **Propagation en cascade :**
 
 ```rust
@@ -781,6 +850,8 @@ pub fn player_equip(player: &mut Player, index: usize) -> Result<String> {
     Ok(message)
 }
 ```
+
+**Ce que `?` fait vraiment.** `expr ?` est du sucre pour : extraire la valeur en cas de `Ok`, et **retourner immédiatement** `Err(...)` en cas d'échec, en convertissant l'erreur par `From` si besoin. D'où les deux limites déjà croisées : `?` n'applique qu'une conversion à la fois, et il n'existe que dans une fonction qui retourne un `Result`.
 
 > **Note** : `UseError`, `ParseError` et `SaveError` vivent aussi dans `errors.rs` ([§6.1](06-specifications/06.01-errors.md)). Les erreurs de saisie (`ParseError`) sont imprimées par la boucle de jeu et ne remontent pas dans `GameError`. `UseError` est convertie en `InventoryError` par `#[from]`, puis cette dernière en `GameError` ; `SaveError`, elle, devient directement une `GameError`. Garde en tête que `?` n'applique qu'une conversion à la fois.
 
@@ -870,6 +941,8 @@ let total = bonuses.into_iter().fold(StatBonus::default(), Add::add);
 Il existe une échappatoire aux règles d'emprunt : muter des données à travers une simple référence partagée. Rust l'autorise, mais ce projet choisit de s'en passer — et cette fiche explique pourquoi.
 
 **Définition.** L'« interior mutability » permet la mutation à travers `&self`, grâce à un contrôle déplacé **au runtime** : `Cell<T>`, `RefCell<T>`, `Mutex<T>`, `RwLock<T>` ou des atomes. On les combine souvent à `Rc`/`Arc` pour partager la donnée.
+
+Les deux briques à connaître : `Rc<T>` (« Reference Counted ») **partage la propriété** d'une valeur entre plusieurs détenteurs via un compteur de références (mono-thread ; `Arc` en est la version sûre entre threads) ; `RefCell<T>` **déplace le contrôle d'emprunt au runtime**. Combinés, ils autorisent ce que le borrow checker interdit — c'est précisément pourquoi il faut savoir ce qu'on y perd.
 
 ```rust
 use std::cell::RefCell;
