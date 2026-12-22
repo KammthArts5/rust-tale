@@ -17,6 +17,8 @@ Le projet se construit en six phases, chacune livrant quelque chose de compilabl
 
 Le journal ([§17](17-journal-de-progression.md)) reprend les mêmes éléments, phase par phase, avec les critères d'acceptation à cocher.
 
+Enfin, chaque phase se clôt par des **exercices facultatifs « À toi de jouer »** : chacun correspond à un `// EXERCICE:` déjà annoté dans le code, au fichier indiqué. Le récapitulatif complet, toutes phases confondues, est en [§7.4](07-exemples-pedagogiques.md#sec-7.4).
+
 > **Rituel de fin de phase** : une phase n'est terminée que si ces quatre commandes passent sans erreur — `cargo check`, `cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check`. Si une commande échoue, lis l'erreur avec la méthode du [§11](11-erreurs-compilateur.md) et vérifie la checklist du [§12.7](12-pieges-et-anti-patterns.md#sec-12.7) avant de committer ; coche ensuite le journal ([§17](17-journal-de-progression.md)) et passe l'auto-évaluation ([§16](16-auto-evaluation.md)) sur les thèmes de la phase.
 
 ## Phase 0 — Mise en place (15 min)
@@ -52,6 +54,13 @@ Le journal ([§17](17-journal-de-progression.md)) reprend les mêmes éléments,
 
 **Critère d'acceptation** : `cargo test` vert ; les deux exemples s'exécutent ; les quatre commandes de fin de phase sont vertes.
 
+**À toi de jouer** (facultatif) — chaque exercice est annoté `// EXERCICE:` dans le code, au fichier indiqué :
+
+1. ⭐ `roll_advantage(sides)` dans [`systems/dice.rs`](../src/systems/dice.rs) — deux dés, on garde le maximum ; la borne supérieure se vérifie avec un test seedé ([§3.8](03-concepts-rust.md#sec-3.8)).
+2. ⭐ `is_full_hp()` dans [`traits/entity.rs`](../src/traits/entity.rs) — une méthode par défaut de plus, bâtie sur les primitives du contrat ([§3.7](03-concepts-rust.md#sec-3.7)).
+3. ⭐⭐ `ItemBlueprint::OffHand` dans [`traits/item.rs`](../src/traits/item.rs) — le `match` de `items/mod.rs` ne compile plus tant que le variant n'est pas géré : l'exhaustivité en action ([§3.6](03-concepts-rust.md#sec-3.6)).
+4. ⭐⭐ `CombatError::Timeout` dans [`errors.rs`](../src/errors.rs) — observe quels `match` le compilateur t'oblige à compléter ([§3.11](03-concepts-rust.md#sec-3.11)).
+
 ## Phase 2 — Entités, objets et inventaire (3–4 h)
 
 **Objectif** : personnages concrets, objets et inventaire.
@@ -80,6 +89,13 @@ Le journal ([§17](17-journal-de-progression.md)) reprend les mêmes éléments,
 
 **Critère d'acceptation** : on peut créer un joueur, lui donner une arme, simuler un level-up et un soin.
 
+**À toi de jouer** (facultatif) — chaque exercice est annoté `// EXERCICE:` dans le code, au fichier indiqué :
+
+1. ⭐ Un casque (`Head`, +2 DEF) dans [`items/armor.rs`](../src/items/armor.rs) — copie le fichier : le slot existe déjà dans `EquipmentSlot`, seul l'objet est à créer.
+2. ⭐ `Weapon::two_handed` dans [`items/weapon.rs`](../src/items/weapon.rs) — fixe le slot `OffHand` et vérifie qu'`Inventory::equip` remplace l'ancien objet.
+3. ⭐⭐ `Inventory::capacity()` dans [`game/inventory.rs`](../src/game/inventory.rs) — test de bord : `Inventory::new(0)` puis `add` → `InventoryError::Full`.
+4. ⭐⭐⭐ Une classe `Paladin` dans [`game/entity.rs`](../src/game/entity.rs) — stats de base et gains par niveau, puis les tests de création et de level-up.
+
 ## Phase 3 — Systèmes de jeu (4–6 h)
 
 **Objectif** : combat, quêtes et monde.
@@ -100,6 +116,13 @@ Le journal ([§17](17-journal-de-progression.md)) reprend les mêmes éléments,
 - monde : chaque sortie a un retour cohérent ; IDs/table [§4.6](04-conception-du-jeu.md#sec-4.6) respectés.
 
 **Critère d'acceptation** : un combat complet, une quête et un parcours du monde se déroulent en test, sans I/O.
+
+**À toi de jouer** (facultatif) — chaque exercice est annoté `// EXERCICE:` dans le code, au fichier indiqué :
+
+1. ⭐ `Combat::status_line()` dans [`game/combat.rs`](../src/game/combat.rs) — les PV de chaque ennemi, sans consommer de hasard.
+2. ⭐⭐ Une action `Defend` dans [`game/combat.rs`](../src/game/combat.rs) — dégâts du round divisés par deux, cooldown de spéciale intact.
+3. ⭐⭐ Une quête « Explorateur » dans [`game/quest.rs`](../src/game/quest.rs) — trois objectifs `Visit` ; `progress_ratio` n'atteint 1.0 qu'à la fin.
+4. ⭐⭐⭐ Une zone « Marais » (id 7) dans [`game/world.rs`](../src/game/world.rs) — reliée aux Routes par l'ouest, symétrie aller-retour vérifiée en test.
 
 ## Phase 4 — Boucle de jeu et I/O (2–3 h)
 
@@ -124,6 +147,12 @@ Le journal ([§17](17-journal-de-progression.md)) reprend les mêmes éléments,
 
 **Critère d'acceptation** : partie jouable de bout en bout, gagnable.
 
+**À toi de jouer** (facultatif) — chaque exercice est annoté `// EXERCICE:` dans le code, au fichier indiqué :
+
+1. ⭐ L'alias « examiner » pour `Look` dans [`systems/input.rs`](../src/systems/input.rs) — plus un test de casse.
+2. ⭐⭐ Une commande `rest` au Village dans [`game/mod.rs`](../src/game/mod.rs) — +20 PV une seule fois par visite, indisponible en combat.
+3. ⭐⭐⭐ « nord-est » dans [`systems/input.rs`](../src/systems/input.rs) — combiner deux déplacements et réfléchir à l'évolution de `Direction`.
+
 ## Phase 5 — Sauvegarde et finitions (2–3 h)
 
 **Objectif** : persistance et qualité.
@@ -139,6 +168,11 @@ Le journal ([§17](17-journal-de-progression.md)) reprend les mêmes éléments,
 - [ ] `cargo clippy --all-targets -- -D warnings` propre ; `cargo doc` sans warning.
 
 **Critère d'acceptation** : quitter puis relancer restaure la partie.
+
+**À toi de jouer** (facultatif) — chaque exercice est annoté `// EXERCICE:` dans le code, au fichier indiqué :
+
+1. ⭐⭐ Un champ `saved_at` dans [`systems/save.rs`](../src/systems/save.rs) — un ancien fichier sans ce champ doit rester refusé proprement.
+2. ⭐⭐ L'option `--nouvelle-partie` dans [`main.rs`](../src/main.rs) — ignorer `save.json` et comparer le démarrage avec et sans fichier.
 
 ## Estimation globale
 
