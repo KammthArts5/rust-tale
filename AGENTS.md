@@ -11,6 +11,7 @@ Learning project: a complete text-based RPG in Rust (Rust-Tale) built to teach R
 - Phases 0–5 are complete; do not wait for a Phase 0 green light.
 - For guide edits: French with tutoiement, full sentences and consistent register. The guide is split one file per chapter under `guide/` (§6 specs: `guide/06-specifications/`); keep section references (`§x.y`) — which are relative links — and their `<a id="sec-x.y">` anchors accurate. Sections §11–§17 are consultation reference chapters, linked from other sections via `> **À consulter** : …` callouts; update §3.14, §14, §16 or §17 when concepts, pitfalls or tests change.
 - After any change, keep green: `cargo check`, `cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check`.
+- Guide consistency (relative links, `sec-x.y` anchors, `§X.Y` prose references) is checked automatically by `tests/guide_links.rs` — any guide edit must keep that test green.
 
 ## Conventions
 - Language: code identifiers in English; doc comments, code comments, user-facing game text and docs in **French**.
