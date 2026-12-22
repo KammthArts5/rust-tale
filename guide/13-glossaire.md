@@ -48,6 +48,7 @@ Les termes techniques utilisés dans le guide, regroupés par thème :
 | **Feature** | Option de compilation d'un crate (Cargo). |
 | **DTO** | *Data Transfer Object* : structure de données pour la persistance. |
 | **ADR** | *Architecture Decision Record* : décision d'architecture documentée. |
+| **MVP** | *Minimum Viable Product* (produit minimum viable) : périmètre minimal jouable de bout en bout ; ici les phases 0–5, le reste étant des extensions. |
 
 ## Erreurs et tests
 

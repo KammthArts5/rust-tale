@@ -46,7 +46,7 @@ Concrètement, chaque tour de jeu se déroule ainsi :
 
 ## <a id="sec-4.2"></a>4.2 Classes et statistiques
 
-Dans le MVP, une partie neuve incarne Aria, guerrière. Les trois classes restent disponibles via `Player::new` (tests et extensions) ; chacune détermine les statistiques de départ, la chance de coup critique et l'attaque spéciale :
+Dans le MVP (le périmètre minimal du jeu, défini en [§4.10](#sec-4.10)), une partie neuve incarne Aria, guerrière. Les trois classes restent disponibles via `Player::new` (tests et extensions) ; chacune détermine les statistiques de départ, la chance de coup critique et l'attaque spéciale :
 
 | Classe | PV | Attaque | Défense | Vitesse | Critique | Spéciale (tous les 3 tours) |
 |--------|----|---------|---------|---------|----------|------------------------------|
@@ -372,9 +372,11 @@ Exemple de fichier de sauvegarde (forme exacte des DTO en [§6.15](06-specificat
 
 ---
 
-## 4.10 Périmètre MVP vs extensions
+## <a id="sec-4.10"></a>4.10 Périmètre MVP vs extensions
 
 Pour finir, une frontière claire : ce que le MVP couvre, et ce que tu pourrais ajouter ensuite.
+
+**MVP** signifie *Minimum Viable Product*, ou **produit minimum viable** : la plus petite version du jeu qui se joue de bout en bout — créer un personnage, explorer, combattre, accomplir une quête, sauvegarder puis reprendre. Le principe est de livrer d'abord cette boucle complète, avec un dépôt compilable et testé à la fin de chaque phase ([§8](08-plan-implementation.md)), et de ne penser aux fonctionnalités supplémentaires qu'ensuite. Dans ce projet, le périmètre du MVP coïncide donc exactement avec les phases 0 à 5.
 
 **MVP (phases 0–5) :**
 - 3 classes, 6 zones, 5 ennemis + 1 boss (Dragon de cendre) ;
