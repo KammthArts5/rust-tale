@@ -9,11 +9,11 @@ Le projet se construit en six phases, chacune livrant quelque chose de compilabl
 | Phase | Modules §7 | Fiches §3 | Exemples §4 | Thèmes §16 |
 |-------|------------|-----------|-------------|------------|
 | **0** | [§7.16](07-specifications/07.16-lib-main-prelude.md) (arborescence, [§1.4](01-mise-en-place.md#sec-1.4)) | — | — | — |
-| **1** | [§7.1](07-specifications/07.01-errors.md) à [§7.5](07-specifications/07.05-traits-dynamic.md), [§7.13](07-specifications/07.13-systems-dice.md), [§7.16](07-specifications/07.16-lib-main-prelude.md) | [§3.7](03-concepts-rust.md#sec-3.7), [§3.8](03-concepts-rust.md#sec-3.8), [§3.11](03-concepts-rust.md#sec-3.11), [§3.12](03-concepts-rust.md#sec-3.12) | `01_ownership`, `03_traits` | [Traits et génériques · Erreurs](16-auto-evaluation.md) |
-| **2** | [§7.6](07-specifications/07.06-items.md), [§7.7](07-specifications/07.07-game-entity.md), [§7.8](07-specifications/07.08-game-inventory.md) | [§3.1](03-concepts-rust.md#sec-3.1), [§3.2](03-concepts-rust.md#sec-3.2), [§3.4](03-concepts-rust.md#sec-3.4), [§3.5](03-concepts-rust.md#sec-3.5), [§3.9](03-concepts-rust.md#sec-3.9) | `02_structs_enums` | [Ownership et borrowing · Enums et matching](16-auto-evaluation.md) |
-| **3** | [§7.9](07-specifications/07.09-game-combat.md), [§7.10](07-specifications/07.10-game-quest.md), [§7.11](07-specifications/07.11-game-world.md) | [§3.2](03-concepts-rust.md#sec-3.2), [§3.3](03-concepts-rust.md#sec-3.3), [§3.6](03-concepts-rust.md#sec-3.6), [§3.9](03-concepts-rust.md#sec-3.9) | `04_generics_vs_dyn`, `05_lifetimes` | [Ownership et borrowing · Enums et matching](16-auto-evaluation.md) |
-| **4** | [§7.12](07-specifications/07.12-game-mod.md), [§7.14](07-specifications/07.14-systems-input.md), [§7.16](07-specifications/07.16-lib-main-prelude.md) | [§3.6](03-concepts-rust.md#sec-3.6), [§3.8](03-concepts-rust.md#sec-3.8), [§3.10](03-concepts-rust.md#sec-3.10) | `06_errors` | [Tous les thèmes](16-auto-evaluation.md) |
-| **5** | [§7.12](07-specifications/07.12-game-mod.md), [§7.15](07-specifications/07.15-systems-save.md) | [§3.12](03-concepts-rust.md#sec-3.12) (serde, DTO) | — | [Architecture](16-auto-evaluation.md) |
+| **1** | [§7.1](07-specifications/07.01-errors.md) à [§7.5](07-specifications/07.05-traits-dynamic.md), [§7.13](07-specifications/07.13-systems-dice.md), [§7.16](07-specifications/07.16-lib-main-prelude.md) | [§3.7](03-concepts-rust.md#sec-3.7), [§3.8](03-concepts-rust.md#sec-3.8), [§3.11](03-concepts-rust.md#sec-3.11), [§3.12](03-concepts-rust.md#sec-3.12) | `01_ownership`, `03_traits` | [Traits et génériques](16-auto-evaluation.md#sec-16.2) · [Erreurs](16-auto-evaluation.md#sec-16.4) |
+| **2** | [§7.6](07-specifications/07.06-items.md), [§7.7](07-specifications/07.07-game-entity.md), [§7.8](07-specifications/07.08-game-inventory.md) | [§3.1](03-concepts-rust.md#sec-3.1), [§3.2](03-concepts-rust.md#sec-3.2), [§3.4](03-concepts-rust.md#sec-3.4), [§3.5](03-concepts-rust.md#sec-3.5), [§3.9](03-concepts-rust.md#sec-3.9) | `02_structs_enums` | [Ownership et borrowing](16-auto-evaluation.md#sec-16.1) · [Enums et matching](16-auto-evaluation.md#sec-16.3) · [Types, collections et modules](16-auto-evaluation.md#sec-16.6) |
+| **3** | [§7.9](07-specifications/07.09-game-combat.md), [§7.10](07-specifications/07.10-game-quest.md), [§7.11](07-specifications/07.11-game-world.md) | [§3.2](03-concepts-rust.md#sec-3.2), [§3.3](03-concepts-rust.md#sec-3.3), [§3.6](03-concepts-rust.md#sec-3.6), [§3.9](03-concepts-rust.md#sec-3.9) | `04_generics_vs_dyn`, `05_lifetimes` | [Ownership et borrowing](16-auto-evaluation.md#sec-16.1) · [Enums et matching](16-auto-evaluation.md#sec-16.3) · [Architecture](16-auto-evaluation.md#sec-16.5) · [Boucle de jeu et systèmes](16-auto-evaluation.md#sec-16.9) |
+| **4** | [§7.12](07-specifications/07.12-game-mod.md), [§7.14](07-specifications/07.14-systems-input.md), [§7.16](07-specifications/07.16-lib-main-prelude.md) | [§3.6](03-concepts-rust.md#sec-3.6), [§3.8](03-concepts-rust.md#sec-3.8), [§3.10](03-concepts-rust.md#sec-3.10) | `06_errors` | [Enums et matching](16-auto-evaluation.md#sec-16.3) · [Tests, I/O et déterminisme](16-auto-evaluation.md#sec-16.7) · [Boucle de jeu et systèmes](16-auto-evaluation.md#sec-16.9) · [Tous les thèmes](16-auto-evaluation.md) |
+| **5** | [§7.12](07-specifications/07.12-game-mod.md), [§7.15](07-specifications/07.15-systems-save.md) | [§3.12](03-concepts-rust.md#sec-3.12) (serde, DTO) | — | [Architecture](16-auto-evaluation.md#sec-16.5) · [Tests, I/O et déterminisme](16-auto-evaluation.md#sec-16.7) · [Données et sauvegarde](16-auto-evaluation.md#sec-16.8) |
 
 **Dépendances entre phases.** Chaque phase ajoute une couche sans revenir sur la précédente ; ce tableau t'indique ce qui doit déjà exister avant de commencer :
 
@@ -34,7 +34,7 @@ Enfin, chaque phase se clôt par des **exercices facultatifs « À toi de jouer 
 
 > **Note sur `tests/guide_links.rs`** : ce test existe dans le dépôt du guide pour vérifier automatiquement les liens, les ancres et les renvois `§X.Y` des fichiers Markdown ([§9.4](09-strategie-de-tests.md#sec-9.4)). C'est un outil de maintenance du guide, pas une étape du projet que tu construis : ton propre dépôt de jeu n'a pas besoin de le recréer.
 
-## Phase 0 — Mise en place (15 min)
+## <a id="sec-8.0"></a>Phase 0 — Mise en place (15 min)
 
 **Objectif** : squelette compilable.
 
@@ -96,7 +96,7 @@ cargo fmt --check
 
 **Critère d'acceptation** : le projet compile avec tous les modules vides et les quatre commandes sont vertes.
 
-## Phase 1 — Fondations (2–3 h)
+## <a id="sec-8.1"></a>Phase 1 — Fondations (2–3 h)
 
 **Objectif** : erreurs, traits, dés, prelude minimal.
 
@@ -151,7 +151,7 @@ cargo run --example 03_traits
 7. ⭐ Un type `Goblin` à `crit_chance` 15 % dans [`examples/03_traits.rs`](../examples/03_traits.rs) — un simple `impl` suffit, sans modifier le trait.
 8. ⭐ Les deux manipulations d'ownership de [`examples/01_ownership.rs`](../examples/01_ownership.rs) — `consume(potion); peek(&potion);` (E0382) puis `let name = &potion.name; boost(&mut potion, 5);` (E0502).
 
-## Phase 2 — Entités, objets et inventaire (3–4 h)
+## <a id="sec-8.2"></a>Phase 2 — Entités, objets et inventaire (3–4 h)
 
 **Objectif** : personnages concrets, objets et inventaire.
 
@@ -214,7 +214,7 @@ cargo run --example 02_structs_enums
 8. ⭐⭐⭐ Une classe `Paladin` dans [`game/entity.rs`](../src/game/entity.rs) — stats de base et gains par niveau, puis les tests de création et de level-up.
 9. ⭐ Un variant `Armor { defense: u32 }` dans `ItemKind` de [`examples/02_structs_enums.rs`](../examples/02_structs_enums.rs) — complète `describe` : le `match` non exhaustif guide la modification.
 
-## Phase 3 — Systèmes de jeu (4–6 h)
+## <a id="sec-8.3"></a>Phase 3 — Systèmes de jeu (4–6 h)
 
 **Objectif** : combat, quêtes et monde.
 
@@ -270,7 +270,7 @@ cargo run --example 05_lifetimes
 7. ⭐⭐ `fn compare<T: Fighter>` dans [`examples/04_generics_vs_dyn.rs`](../examples/04_generics_vs_dyn.rs) — constate l'erreur E0038, puis corrige avec `&dyn Fighter`.
 8. ⭐⭐ Garder `quest` après `drop(world)` dans [`examples/05_lifetimes.rs`](../examples/05_lifetimes.rs) — le borrow checker refuse (E0505) : la référence ne survit pas aux données.
 
-## Phase 4 — Boucle de jeu et I/O (2–3 h)
+## <a id="sec-8.4"></a>Phase 4 — Boucle de jeu et I/O (2–3 h)
 
 **Objectif** : le jeu est jouable au clavier.
 
@@ -330,7 +330,7 @@ cargo run   # partie manuelle : aide, déplacement, combat, quit
 5. ⭐ Ajouter `Inventory` au prelude dans [`prelude.rs`](../src/prelude.rs) — vérifie qu'aucun nom n'entre en conflit avec les imports explicites des exemples.
 6. ⭐⭐ Un variant `SaveError::Corrupt(String)` dans [`examples/06_errors.rs`](../examples/06_errors.rs) — propage-le depuis une validation, puis affiche-le en français.
 
-## Phase 5 — Sauvegarde et finitions (2–3 h)
+## <a id="sec-8.5"></a>Phase 5 — Sauvegarde et finitions (2–3 h)
 
 **Objectif** : persistance et qualité.
 
@@ -344,7 +344,7 @@ cargo run   # partie manuelle : aide, déplacement, combat, quit
 - [ ] `save`/`load` + commandes `save` ; chargement au démarrage si `save.json` existe (`save::SAVE_PATH`).
 - [ ] Test aller-retour : sauvegarde → chargement → état identique (`SaveData: PartialEq`), y compris `boss_defeated` ; tests de rejet `SaveError::InvalidData` (lieu/quête inconnus, index hors bornes, slot incohérent, inventaire trop grand) et `SaveError::UnsupportedVersion` (version future).
 - [ ] `README.md` : lancement, commandes, architecture.
-- [ ] `cargo clippy --all-targets -- -D warnings` propre ; `cargo doc` sans warning.
+- [ ] `cargo clippy --all-targets -- -D warnings` propre ; `cargo doc --no-deps` sans warning.
 
 **Tests** :
 
@@ -362,7 +362,7 @@ cargo run   # partie manuelle : aide, déplacement, combat, quit
 - **Faire confiance au JSON** : `save::load` vérifie le JSON et la version, mais c'est `Game::from_save` qui valide lieu, quêtes, objectifs, équipement et capacité du sac. Chaque erreur de validation doit devenir `SaveError::InvalidData` (ou `UnsupportedVersion`) et remonter en `GameError::Save`.
 - **Borner `hp` trop tôt** : reconstruis d'abord l'équipement, puis borne `hp` à `Player::max_hp()` effectif pour tenir compte de l'amulette ([§7.15](07-specifications/07.15-systems-save.md)).
 - **Sauvegarder en combat** : la commande `save` n'est disponible qu'en exploration ; `combat` vaut `None` au chargement et le RNG n'est pas sauvegardé ([§5.9](05-conception-du-jeu.md#sec-5.9)).
-- **Laisser un avertissement de documentation** : `cargo doc` doit rester propre ; vérifie aussi que les doctests passent avec `cargo test --doc`.
+- **Laisser un avertissement de documentation** : `cargo doc --no-deps` doit rester propre ; vérifie aussi que les doctests passent avec `cargo test --doc`.
 
 **Comment vérifier** :
 
