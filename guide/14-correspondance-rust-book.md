@@ -2,30 +2,56 @@
 
 # 14. Correspondance avec le Rust Book
 
-Chaque chapitre du Rust Book, relié à la fiche du guide qui le traite et au fichier du code qui l'illustre :
+Le *The Rust Programming Language* (le « Rust Book », <https://doc.rust-lang.org/book/>) est le manuel officiel ; ce guide le suit souvent de près, mais avec un fil rouge différent : un jeu complet et testable. Ce chapitre sert de pont entre les deux : chaque chapitre du Rust Book est relié à la fiche du guide qui le traite et au fichier du code qui l'illustre. Utilise-le comme une table de correspondance : quand le livre explique une notion, viens voir ici où elle vit dans Rust-Tale ; inversement, quand un bout de code te paraît obscur, va lire le chapitre du livre qui pose les bases.
 
-| Chapitre du Rust Book | Où dans ce guide | Où dans le code |
-|-----------------------|------------------|-----------------|
-| 3. Common Programming Concepts | [§3.4](03-concepts-rust.md#sec-3.4), [§3.6](03-concepts-rust.md#sec-3.6) | partout |
-| 4. Ownership, References, Slices | [§3.1](03-concepts-rust.md#sec-3.1), [§3.2](03-concepts-rust.md#sec-3.2) | `inventory.rs`, `combat.rs`, `examples/01` |
-| 5. Structs | [§3.4](03-concepts-rust.md#sec-3.4) | `entity.rs`, `items/*` |
-| 6. Enums & Pattern Matching | [§3.5](03-concepts-rust.md#sec-3.5), [§3.6](03-concepts-rust.md#sec-3.6) | `input.rs`, `quest.rs`, `combat.rs` |
-| 7. Modules | [§3.10](03-concepts-rust.md#sec-3.10) | arborescence `src/` |
-| 8. Collections | [§3.12](03-concepts-rust.md#sec-3.12), [§7.8](07-specifications/07.08-game-inventory.md), [§7.11](07-specifications/07.11-game-world.md) | `inventory.rs`, `world.rs` |
-| 9. Error Handling | [§3.11](03-concepts-rust.md#sec-3.11) | `errors.rs`, `examples/06` |
-| 10.1 Generics | [§3.8](03-concepts-rust.md#sec-3.8) | `dice.rs`, `game/mod.rs`, `examples/04` |
-| 10.2 Traits | [§3.7](03-concepts-rust.md#sec-3.7) | `traits/*`, `examples/03` |
-| 10.3 Lifetimes | [§3.3](03-concepts-rust.md#sec-3.3) | `world.rs`, `examples/05` |
-| 11. Testing | [§9](09-strategie-de-tests.md) | `#[cfg(test)]`, `tests/game_flow.rs` |
-| 12. I/O Project | [§7.12](07-specifications/07.12-game-mod.md) | `main.rs`, `game/mod.rs` |
-| 13. Iterators & Closures | [§7.8](07-specifications/07.08-game-inventory.md), [§7.10](07-specifications/07.10-game-quest.md) | `inventory.rs`, `quest.rs` |
-| 15. Smart Pointers | [§3.9](03-concepts-rust.md#sec-3.9), [§3.13](03-concepts-rust.md#sec-3.13) | `Box<dyn Trait>`, mention `Rc<RefCell>` |
-| 16. Fearless Concurrency | *(hors périmètre)* | — |
-| 18. Object-Oriented Programming Features | [§2](02-rust-et-la-poo.md), [§3.9](03-concepts-rust.md#sec-3.9) | `traits/*`, `items/mod.rs` |
-| 19. Patterns | [§3.6](03-concepts-rust.md#sec-3.6) | `input.rs`, `combat.rs`, `quest.rs` |
-| Appendix C. Derivable Traits | [§3.12](03-concepts-rust.md#sec-3.12) | `items/*`, `entity.rs` |
+**Comment t'en servir.** Pour chaque ligne, le réflexe efficace est en trois temps : (1) lis le chapitre ou la section du Rust Book ; (2) ouvre la fiche du guide indiquée ; (3) lis ou lance l'exemple/code correspondant (`cargo run --example …`, ou le fichier sous `src/`). Si tu suis les phases du plan ([§8](08-plan-implementation.md)), le tableau « Parcours par phase » en fin de chapitre te dit quels chapitres lire avant chaque phase.
 
-> **Numérotation** : table de l'édition actuelle du Rust Book, où le chapitre 17 est consacré à l'asynchronisme. Dans les éditions plus anciennes, la POO était le chapitre 17 et les patterns le chapitre 18.
+| Chapitre du Rust Book | Contenu clé | Où dans ce guide | Où dans le code et les exemples |
+|-----------------------|-------------|------------------|---------------------------------|
+| **1. Getting Started** | Installer Rust, `cargo new`, `cargo run` | [§1](01-mise-en-place.md), [§0.4](../GUIDE.md#sec-0.4) | [`Cargo.toml`](../Cargo.toml), [`README.md`](../README.md) |
+| **2. Programming a Guessing Game** | Premier projet complet (boucle, aléatoire, comparaison) | Non repris à part : le jeu entier joue ce rôle ([§5.1](05-conception-du-jeu.md#sec-5.1)) | [`game/mod.rs`](../src/game/mod.rs), [`systems/dice.rs`](../src/systems/dice.rs) |
+| **3. Common Programming Concepts** | Variables et mutabilité, types primitifs, fonctions, commentaires, contrôle de flux | [§3.4](03-concepts-rust.md#sec-3.4), [§3.6](03-concepts-rust.md#sec-3.6), [§10.2](10-conventions-de-code.md#sec-10.2) | [`game/entity.rs`](../src/game/entity.rs), [`game/combat.rs`](../src/game/combat.rs), extraits de [`03-concepts-rust.md`](03-concepts-rust.md) |
+| **4.1 What Is Ownership?** | Propriété, moves, `Copy`, portée et libération | [§3.1](03-concepts-rust.md#sec-3.1) | [`game/inventory.rs`](../src/game/inventory.rs), [`examples/01_ownership.rs`](../examples/01_ownership.rs) |
+| **4.2 References and Borrowing** | `&T`, `&mut T`, règles et conflits d'emprunt | [§3.2](03-concepts-rust.md#sec-3.2), [§12.6](12-pieges-et-anti-patterns.md#sec-12.6) | [`game/combat.rs`](../src/game/combat.rs), [`game/mod.rs`](../src/game/mod.rs), [`examples/01_ownership.rs`](../examples/01_ownership.rs) |
+| **4.3 The Slice Type** | Slices `&[T]` et `&str`, paramètres de chaîne | [§3.2](03-concepts-rust.md#sec-3.2), [§15](15-faq.md) | [`traits/entity.rs`](../src/traits/entity.rs) (`fn name(&self) -> &str`), [`systems/input.rs`](../src/systems/input.rs) |
+| **5. Structs** | Définition, instanciation, méthodes (`5.1`–`5.3`) | [§3.4](03-concepts-rust.md#sec-3.4) | [`game/entity.rs`](../src/game/entity.rs), [`items/weapon.rs`](../src/items/weapon.rs), [`examples/02_structs_enums.rs`](../examples/02_structs_enums.rs) |
+| **6. Enums and Pattern Matching** | Enums, `match`, `if let` et `let else` (`6.1`–`6.3`) | [§3.5](03-concepts-rust.md#sec-3.5), [§3.6](03-concepts-rust.md#sec-3.6) | [`items/mod.rs`](../src/items/mod.rs), [`systems/input.rs`](../src/systems/input.rs), [`game/quest.rs`](../src/game/quest.rs) |
+| **7. Managing a Growing Project** | Packages, crates, modules, chemins, `use`, fichiers (`7.1`–`7.5`) | [§3.10](03-concepts-rust.md#sec-3.10), [§7.16](07-specifications/07.16-lib-main-prelude.md), [§6.1](06-architecture.md#sec-6.1) | [`lib.rs`](../src/lib.rs), [`main.rs`](../src/main.rs), [`prelude.rs`](../src/prelude.rs) |
+| **8. Common Collections** | `Vec`, `String`, `HashMap` (`8.1`–`8.3`) | [§3.12](03-concepts-rust.md#sec-3.12), [§7.8](07-specifications/07.08-game-inventory.md), [§7.11](07-specifications/07.11-game-world.md) | [`game/inventory.rs`](../src/game/inventory.rs), [`game/world.rs`](../src/game/world.rs), [`systems/save.rs`](../src/systems/save.rs) (`BTreeMap`) |
+| **9. Error Handling** | `panic!`, `Result`, propagation avec `?`, quand choisir (`9.1`–`9.3`) | [§3.11](03-concepts-rust.md#sec-3.11), [§7.1](07-specifications/07.01-errors.md) | [`errors.rs`](../src/errors.rs), [`examples/06_errors.rs`](../examples/06_errors.rs) |
+| **10. Generic Types, Traits, and Lifetimes** | Génériques (`10.1`), traits (`10.2`), lifetimes (`10.3`) | [§3.8](03-concepts-rust.md#sec-3.8), [§3.7](03-concepts-rust.md#sec-3.7), [§3.3](03-concepts-rust.md#sec-3.3) | [`systems/dice.rs`](../src/systems/dice.rs), [`traits/entity.rs`](../src/traits/entity.rs), [`examples/03_traits.rs`](../examples/03_traits.rs), [`examples/04_generics_vs_dyn.rs`](../examples/04_generics_vs_dyn.rs), [`examples/05_lifetimes.rs`](../examples/05_lifetimes.rs) |
+| **11. Writing Automated Tests** | Tests unitaires (`11.1`), options de `cargo test` (`11.2`), organisation (`11.3`) | [§9](09-strategie-de-tests.md) (surtout [§9.2](09-strategie-de-tests.md#sec-9.2), [§9.4](09-strategie-de-tests.md#sec-9.4), [§9.5](09-strategie-de-tests.md#sec-9.5)) | `#[cfg(test)] mod tests` dans chaque module, [`tests/game_flow.rs`](../tests/game_flow.rs), [`tests/guide_links.rs`](../tests/guide_links.rs) |
+| **12. An I/O Project** | Arguments (`12.1`), lecture de fichier (`12.2`), refactorisation (`12.3`), TDD (`12.4`), variables d'environnement (`12.5`), `stderr` (`12.6`) | [§7.12](07-specifications/07.12-game-mod.md), [§7.16](07-specifications/07.16-lib-main-prelude.md), [§5.9](05-conception-du-jeu.md#sec-5.9) | [`main.rs`](../src/main.rs) (lecture de `save.json`), [`game/mod.rs`](../src/game/mod.rs) (`run_with`), [`systems/save.rs`](../src/systems/save.rs) |
+| **13. Functional Language Features: Iterators and Closures** | Fermetures (`13.1`), itérateurs (`13.2`), amélioration d'un projet d'E/S (`13.3`), performance (`13.4`) | [§7.8](07-specifications/07.08-game-inventory.md), [§7.10](07-specifications/07.10-game-quest.md), [§7.11](07-specifications/07.11-game-world.md) | [`game/inventory.rs`](../src/game/inventory.rs) (`fold`, `iter`), [`game/world.rs`](../src/game/world.rs) (`find`), [`game/quest.rs`](../src/game/quest.rs) (`any`, `map`) |
+| **14. More about Cargo and Crates.io** | Profils, publication, workspaces, dépendances | Non couvert : le projet reste un crate local ; voir les dépendances en [§1.3](01-mise-en-place.md#sec-1.3) | [`Cargo.toml`](../Cargo.toml) |
+| **15. Smart Pointers** | `Box` (`15.1`), `Deref` (`15.2`), `Drop` (`15.3`), `Rc` (`15.4`), `RefCell` (`15.5`), cycles (`15.6`) | [§3.9](03-concepts-rust.md#sec-3.9), [§3.13](03-concepts-rust.md#sec-3.13), [§12.2](12-pieges-et-anti-patterns.md#sec-12.2) | `Box<dyn Trait>` dans [`items/mod.rs`](../src/items/mod.rs) et [`traits/item.rs`](../src/traits/item.rs) ; `Rc` et `RefCell` volontairement évités dans le cœur |
+| **16. Fearless Concurrency** | Threads, canaux, `Mutex`, `Arc`, `Send`/`Sync` | Hors périmètre du MVP : jeu mono-joueur, sans thread | Aucun code ; extension possible mais non nécessaire ([§5.10](05-conception-du-jeu.md#sec-5.10)) |
+| **17. Async and Await** | `Future`, `async`/`await`, runtime asynchrone | Hors périmètre : les E/S sont synchrones et injectées par traits | [`game/mod.rs`](../src/game/mod.rs) (`BufRead`/`Write`), [§5.10](05-conception-du-jeu.md#sec-5.10) |
+| **18. Object-Oriented Programming Features of Rust** | Caractéristiques de la POO (`18.1`), trait objects (`18.2`), pattern de conception orienté objet (`18.3`) | [§2](02-rust-et-la-poo.md), [§3.9](03-concepts-rust.md#sec-3.9), [§6.4](06-architecture.md#sec-6.4) | [`traits/`](../src/traits/), [`items/mod.rs`](../src/items/mod.rs), [`examples/03_traits.rs`](../examples/03_traits.rs) |
+| **19. Patterns and Matching** | Lieux d'utilisation des motifs (`19.1`), réfutabilité (`19.2`), syntaxe (`19.3`) | [§3.6](03-concepts-rust.md#sec-3.6) | [`systems/input.rs`](../src/systems/input.rs), [`game/combat.rs`](../src/game/combat.rs), [`game/quest.rs`](../src/game/quest.rs) |
+| **20. Advanced Features** | `unsafe`, traits et types avancés, macros, fonctions avancées | Non utilisé directement : le jeu reste en Rust sûr, sans macro personnalisée | Les macros dérivées (`#[derive(Error)]`, `serde`) sont expliquées en [§3.12](03-concepts-rust.md#sec-3.12) et [§7.1](07-specifications/07.01-errors.md) |
+| **Appendix C. Derivable Traits** | `Debug`, `Clone`, `Copy`, `PartialEq`, `Eq`, `PartialOrd`, `Ord`, `Hash`, `Default` | [§3.12](03-concepts-rust.md#sec-3.12), [§10.2](10-conventions-de-code.md#sec-10.2) | [`items/`](../src/items/), [`game/entity.rs`](../src/game/entity.rs), [`systems/save.rs`](../src/systems/save.rs) |
+| **Appendices A, B, D, E, F, G** | Mots-clés (A), opérateurs et symboles (B), outils (D), éditions (E), traductions (F), développement de Rust (G) | [§1](01-mise-en-place.md) (installation, édition 2024), [§10.3](10-conventions-de-code.md#sec-10.3) (outils `rustfmt`, `clippy`, `rustdoc`) | [`Cargo.toml`](../Cargo.toml), commandes du [§0.4](../GUIDE.md#sec-0.4) |
+
+**Parcours par phase.** Si tu construis le projet dans l'ordre du plan ([§8](08-plan-implementation.md)), voici les lectures du Rust Book qui préparent chaque phase :
+
+| Phase | Chapitres du Rust Book à lire avant (ou pendant) |
+|-------|--------------------------------------------------|
+| **0** | 1 (Getting Started), 7.1–7.2 (packages et modules) |
+| **1** | 4 (Ownership), 6 (Enums), 7 (Modules), 9 (Error Handling), 10 (Génériques, traits, lifetimes) |
+| **2** | 5 (Structs), 8 (Collections), 10.2–10.3 (traits, lifetimes) |
+| **3** | 6.2–6.3 (matching), 10.1 (génériques), 13 (itérateurs et fermetures), 15.1 (Box) |
+| **4** | 7.3–7.5 (chemins, `use`, fichiers), 11 (Tests), 12.2–12.4 (lecture de fichier, refactorisation) |
+| **5** | 9.2–9.3 (gestion d'erreurs), 11.3 (tests d'intégration), 15.1 (Box et DST) |
+
+**Ce que le projet fait différemment du livre.** Le Rust Book enseigne par petits programmes isolés ; Rust-Tale transpose les mêmes notions à un jeu complet, avec quelques choix assumés qui s'écartent du fil du livre pour rester testable :
+
+- **Pas de `Rc<RefCell<…>>`** (ch. 15.4–15.5) : les conflits d'emprunt sont résolus par des emprunts disjoints de champs et des identifiants ; le livre montre ces types pour des cas où le partage est réellement nécessaire ([§12.2](12-pieges-et-anti-patterns.md#sec-12.2)).
+- **Lifetimes surtout dans les exemples et les accesseurs** (ch. 10.3) : les quêtes stockent des IDs (`LocationId`, `NpcId`) au lieu de `&Location`, ce qui évite d'infecter l'état du jeu avec des lifetimes ([§5.7](05-conception-du-jeu.md#sec-5.7), [`examples/05_lifetimes.rs`](../examples/05_lifetimes.rs)).
+- **Pas de pattern « State » à trait objects** (ch. 18.3) : les états du combat et des quêtes sont des enums, plus simples à sérialiser et à tester ([§3.5](03-concepts-rust.md#sec-3.5)).
+- **Le projet d'E/S du ch. 12** est adapté : `main.rs` lit `save.json` plutôt que des arguments CLI (`--nouvelle-partie` est un exercice), et la logique vit dans `Game::run_with` pour être testable ([§7.16](07-specifications/07.16-lib-main-prelude.md)).
+
+> **Numérotation** : table de l'édition actuelle du Rust Book, où le chapitre 17 est consacré à l'asynchronisme. Dans les éditions plus anciennes, la POO était le chapitre 17 et les patterns le chapitre 18. Les chapitres cités dans le code (`// RUST BOOK: ch. ...`) suivent la même numérotation actuelle.
 
 ---
 

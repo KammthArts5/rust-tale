@@ -188,7 +188,7 @@ pub trait Entity {
 }
 ```
 
-### 0.4 Commandes utiles
+### <a id="sec-0.4"></a>0.4 Commandes utiles
 
 Tu utiliseras surtout ces commandes Cargo. Reviens à cette liste dès que l'une d'elles t'échappe :
 
@@ -201,7 +201,7 @@ cargo test -- --nocapture   # tests avec les println! visibles
 cargo clippy --all-targets -- -D warnings # lints stricts (lib, binaire, exemples, tests)
 cargo fmt                   # formate le code
 cargo fmt --check           # vérifie le formatage sans modifier (CI/fin de phase)
-cargo doc --open            # documentation HTML du crate
+cargo doc --no-deps --open            # documentation HTML du crate
 cargo run --example 03_traits   # lance un exemple pédagogique
 ```
 

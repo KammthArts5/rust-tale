@@ -6,7 +6,7 @@
 >
 > **À consulter** : si un extrait produit une erreur de compilation ou paraît obscur, le [§11](../11-erreurs-compilateur.md) t'apprend à lire le message du compilateur, et le glossaire ([§13](../13-glossaire.md)) définit les termes employés.
 
-**Comment lire une fiche.** Chaque fiche commence par un lien vers le fichier source correspondant — c'est lui qui fait foi ; la documentation HTML générée par `cargo doc --open` en donne la version navigable. Elle suit ensuite la même grille de lecture :
+**Comment lire une fiche.** Chaque fiche commence par un lien vers le fichier source correspondant — c'est lui qui fait foi ; la documentation HTML générée par `cargo doc --no-deps --open` en donne la version navigable. Elle suit ensuite la même grille de lecture :
 
 - **Responsabilité** : à quoi sert le module et quelles responsabilités il ne prend pas ;
 - **API publique** : types, traits, méthodes et leurs signatures, souvent illustrés par un extrait du code réel ;
