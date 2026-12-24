@@ -1,8 +1,8 @@
 [← Sommaire](../GUIDE.md)
 
-# 7. Exemples pédagogiques
+# 4. Exemples pédagogiques
 
-## 7.1 Pourquoi des exemples séparés ?
+## 4.1 Pourquoi des exemples séparés ?
 
 Le jeu mélange beaucoup de concepts. Les fichiers `examples/` isolent **un** concept à la fois, exécutables indépendamment :
 
@@ -13,7 +13,7 @@ cargo run --example 04_generics_vs_dyn
 
 Chaque exemple fait 60 à 120 lignes, entièrement commentées, et se termine par un `println!` récapitulatif.
 
-## 7.2 Contenu des exemples
+## 4.2 Contenu des exemples
 
 Chaque exemple vise un concept précis ; la colonne « À observer » dit où regarder :
 
@@ -28,7 +28,7 @@ Chaque exemple vise un concept précis ; la colonne « À observer » dit où re
 
 > **À consulter** : les codes d'erreur commentés dans les exemples (`E0382`, `E0502`, `E0038`) sont détaillés au [§11](11-erreurs-compilateur.md), et la table [§14](14-correspondance-rust-book.md) relie chaque exemple au chapitre du Rust Book correspondant.
 
-## 7.3 Exemple type — `04_generics_vs_dyn.rs`
+## 4.3 Exemple type — `04_generics_vs_dyn.rs`
 
 ```rust
 //! Exemple pédagogique : generics, trait objects (`dyn`) et enums.
@@ -137,7 +137,7 @@ fn main() {
 
 > **EXERCICE** : ajouter une méthode générique `fn compare<T>(&self, other: &T)` au trait, constater l'erreur E0038 (voir [§11](11-erreurs-compilateur.md)), puis corriger avec `&dyn Fighter` ou `where Self: Sized`.
 
-## <a id="sec-7.4"></a>7.4 Les exercices disséminés dans le code
+## <a id="sec-4.4"></a>4.4 Les exercices disséminés dans le code
 
 Au-delà des exemples, **tout le code du jeu contient des exercices** : chaque `// EXERCICE:` est annoté juste à l'endroit du fichier où il se réalise. Le tableau ci-dessous les rassemble ; pour les aborder dans l'ordre du projet, suis les blocs « À toi de jouer » du plan ([§8](08-plan-implementation.md)). Difficulté indiquée par le nombre d'étoiles.
 
@@ -204,4 +204,4 @@ Au-delà des exemples, **tout le code du jeu contient des exercices** : chaque `
 
 ---
 
-[← §6. Spécifications des modules](06-specifications/README.md) · [§8. Plan d'implémentation →](08-plan-implementation.md)
+[← §3. Concepts Rust illustrés](03-concepts-rust.md) · [§5. Conception du jeu →](05-conception-du-jeu.md)

@@ -1,10 +1,10 @@
 [← Sommaire](../GUIDE.md)
 
-# 5. Architecture du projet
+# 6. Architecture du projet
 
 Cette section montre où vit chaque chose : l'arborescence des fichiers, les dépendances entre modules, le rôle de chaque fichier, et les dix décisions d'architecture qui tiennent le projet debout.
 
-## 5.1 Arborescence
+## 6.1 Arborescence
 
 À la fin du projet, tes fichiers sont organisés ainsi :
 
@@ -13,9 +13,12 @@ rust-tale/
 ├── Cargo.toml
 ├── GUIDE.md                     ← accueil du guide (sommaire, mode d'emploi)
 ├── guide/                       ← le guide, un fichier par chapitre (§1 à §17)
-│   ├── 01-mise-en-place.md … 05-architecture.md
-│   ├── 06-specifications/       ← un fichier par module (§6.1 à §6.16)
-│   └── 07-exemples-pedagogiques.md … 17-journal-de-progression.md
+│   ├── 01-mise-en-place.md … 03-concepts-rust.md
+│   ├── 04-exemples-pedagogiques.md
+│   ├── 05-conception-du-jeu.md
+│   ├── 06-architecture.md
+│   ├── 07-specifications/       ← un fichier par module (§7.1 à §7.16)
+│   └── 08-plan-implementation.md … 17-journal-de-progression.md
 ├── README.md                    ← guide de lancement (Phase 5)
 ├── examples/                    ← démos pédagogiques isolées
 │   ├── 01_ownership.rs
@@ -58,7 +61,7 @@ rust-tale/
         └── save.rs
 ```
 
-## <a id="sec-5.2"></a>5.2 Graphe de dépendances (conceptuel)
+## <a id="sec-6.2"></a>6.2 Graphe de dépendances (conceptuel)
 
 Voici qui dépend de qui, vu de haut :
 
@@ -93,7 +96,7 @@ Voici qui dépend de qui, vu de haut :
 
 ---
 
-## 5.3 Rôle de chaque fichier
+## 6.3 Rôle de chaque fichier
 
 Ce tableau est ta carte de navigation dans le code : pour chaque fichier, son rôle et les concepts qu'il illustre.
 
@@ -127,7 +130,7 @@ Ce tableau est ta carte de navigation dans le code : pour chaque fichier, son r�
 | `examples/*.rs` | Démos isolées | chaque concept, sans le bruit du jeu |
 | `tests/game_flow.rs` | Test bout en bout | I/O injectée, assertions |
 
-## <a id="sec-5.4"></a>5.4 Décisions d'architecture (ADR condensés)
+## <a id="sec-6.4"></a>6.4 Décisions d'architecture (ADR condensés)
 
 Un ADR (Architecture Decision Record) consigne une décision technique, sa justification et l'alternative rejetée — pour se souvenir du pourquoi, pas seulement du quoi. Voici les dix qui structurent le projet :
 
@@ -148,4 +151,4 @@ Un ADR (Architecture Decision Record) consigne une décision technique, sa justi
 
 ---
 
-[← §4. Conception du jeu](04-conception-du-jeu.md) · [§6. Spécifications des modules →](06-specifications/README.md)
+[← §5. Conception du jeu](05-conception-du-jeu.md) · [§7. Spécifications des modules →](07-specifications/README.md)

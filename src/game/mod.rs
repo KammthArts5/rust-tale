@@ -637,7 +637,7 @@ impl Game {
     /// Applique la fin d'un combat. `let combat = self.combat.take()` libère
     /// `self` pour les mutations (pas d'emprunt concurrent de `self.combat` et
     /// `self.player`/`self.dice`). En Victory : XP de `total_xp()`, événements
-    /// `EnemyKilled` et butin de chaque ennemi vaincu (table §4.8, `ItemGained`,
+    /// `EnemyKilled` et butin de chaque ennemi vaincu (table §5.8, `ItemGained`,
     /// objet perdu avec message si le sac est plein) ; si le Dragon est vaincu,
     /// `boss_defeated = true`. En Defeat : message et `running = false`. En Fled :
     /// simple message, aucun butin/XP et pas de riposte (déjà garanti par
@@ -755,7 +755,7 @@ impl Game {
         Ok(())
     }
 
-    /// Applique le butin d'un ennemi vaincu (table §4.8). Les butins garantis
+    /// Applique le butin d'un ennemi vaincu (table §5.8). Les butins garantis
     /// ne consomment pas de hasard ; seuls les butins probabilistes tirent
     /// `percent`, dans l'ordre de la ligne.
     fn drop_loot(&mut self, kind: EnemyKind, out: &mut impl Write) -> Result<()> {

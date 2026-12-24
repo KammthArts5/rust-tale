@@ -78,7 +78,7 @@ pub struct World {
 
 impl World {
     /// Construit les 6 zones (IDs 1..=6) et l'Ancien (Village, `NpcId(1)`)
-    /// avec les sorties symétriques et les chances de rencontre du tableau §4.6.
+    /// avec les sorties symétriques et les chances de rencontre du tableau §5.6.
     /// Aucun verrou ici : la Clé de la crypte est vérifiée par `Game`.
     pub fn starter() -> Self {
         let mut locations = HashMap::new();

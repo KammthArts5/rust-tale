@@ -37,26 +37,26 @@ Le guide est découpé en **un fichier par chapitre** sous [`guide/`](guide/) ; 
   - [3.12 Derive et traits standards](guide/03-concepts-rust.md#sec-3.12)
   - [3.13 Interior mutability — et pourquoi on l'évite ici](guide/03-concepts-rust.md#sec-3.13)
   - [3.14 Récapitulatif : concept → fichier → exemple](guide/03-concepts-rust.md#sec-3.14)
-- [§4. Conception du jeu](guide/04-conception-du-jeu.md)
-- [§5. Architecture du projet](guide/05-architecture.md)
-- [§6. Spécifications des modules](guide/06-specifications/README.md)
-  - [6.1 `errors.rs`](guide/06-specifications/06.01-errors.md)
-  - [6.2 `traits/entity.rs`](guide/06-specifications/06.02-traits-entity.md)
-  - [6.3 `traits/combatant.rs`](guide/06-specifications/06.03-traits-combatant.md)
-  - [6.4 `traits/item.rs`](guide/06-specifications/06.04-traits-item.md)
-  - [6.5 `traits/dynamic.rs`](guide/06-specifications/06.05-traits-dynamic.md)
-  - [6.6 `items/`](guide/06-specifications/06.06-items.md)
-  - [6.7 `game/entity.rs`](guide/06-specifications/06.07-game-entity.md)
-  - [6.8 `game/inventory.rs`](guide/06-specifications/06.08-game-inventory.md)
-  - [6.9 `game/combat.rs`](guide/06-specifications/06.09-game-combat.md)
-  - [6.10 `game/quest.rs`](guide/06-specifications/06.10-game-quest.md)
-  - [6.11 `game/world.rs`](guide/06-specifications/06.11-game-world.md)
-  - [6.12 `game/mod.rs` — `Game`](guide/06-specifications/06.12-game-mod.md)
-  - [6.13 `systems/dice.rs`](guide/06-specifications/06.13-systems-dice.md)
-  - [6.14 `systems/input.rs`](guide/06-specifications/06.14-systems-input.md)
-  - [6.15 `systems/save.rs`](guide/06-specifications/06.15-systems-save.md)
-  - [6.16 `lib.rs`, `main.rs` et `prelude.rs`](guide/06-specifications/06.16-lib-main-prelude.md)
-- [§7. Exemples pédagogiques](guide/07-exemples-pedagogiques.md)
+- [§4. Exemples pédagogiques](guide/04-exemples-pedagogiques.md)
+- [§5. Conception du jeu](guide/05-conception-du-jeu.md)
+- [§6. Architecture du projet](guide/06-architecture.md)
+- [§7. Spécifications des modules](guide/07-specifications/README.md)
+  - [7.1 `errors.rs`](guide/07-specifications/07.01-errors.md)
+  - [7.2 `traits/entity.rs`](guide/07-specifications/07.02-traits-entity.md)
+  - [7.3 `traits/combatant.rs`](guide/07-specifications/07.03-traits-combatant.md)
+  - [7.4 `traits/item.rs`](guide/07-specifications/07.04-traits-item.md)
+  - [7.5 `traits/dynamic.rs`](guide/07-specifications/07.05-traits-dynamic.md)
+  - [7.6 `items/`](guide/07-specifications/07.06-items.md)
+  - [7.7 `game/entity.rs`](guide/07-specifications/07.07-game-entity.md)
+  - [7.8 `game/inventory.rs`](guide/07-specifications/07.08-game-inventory.md)
+  - [7.9 `game/combat.rs`](guide/07-specifications/07.09-game-combat.md)
+  - [7.10 `game/quest.rs`](guide/07-specifications/07.10-game-quest.md)
+  - [7.11 `game/world.rs`](guide/07-specifications/07.11-game-world.md)
+  - [7.12 `game/mod.rs` — `Game`](guide/07-specifications/07.12-game-mod.md)
+  - [7.13 `systems/dice.rs`](guide/07-specifications/07.13-systems-dice.md)
+  - [7.14 `systems/input.rs`](guide/07-specifications/07.14-systems-input.md)
+  - [7.15 `systems/save.rs`](guide/07-specifications/07.15-systems-save.md)
+  - [7.16 `lib.rs`, `main.rs` et `prelude.rs`](guide/07-specifications/07.16-lib-main-prelude.md)
 - [§8. Plan d'implémentation](guide/08-plan-implementation.md)
 - [§9. Stratégie de tests](guide/09-strategie-de-tests.md)
 - [§10. Conventions de code](guide/10-conventions-de-code.md)
@@ -79,12 +79,12 @@ Mais ce RPG est avant tout un **prétexte pédagogique** : il sert de support co
 **La structure du guide, et pourquoi.** Au-delà de la table des matières, voici comment les dix-huit sections s'organisent et pourquoi elles se suivent dans cet ordre.
 
 - **Poser le cadre ([§0](#sec-0) à [§2](guide/02-rust-et-la-poo.md)).** [§0](#sec-0) te donne le mode d'emploi — les six phases, deux parcours de lecture, les conventions de commentaires et les commandes Cargo utiles —, [§1](guide/01-mise-en-place.md) vérifie tes outils et fixe la structure de dossiers visée, et [§2](guide/02-rust-et-la-poo.md) déplace le regard : la POO en Rust ne passe pas par l'héritage, mais par la composition, les traits et le polymorphisme assuré par les génériques ou `dyn Trait`.
-- **Apprendre les concepts ([§3](guide/03-concepts-rust.md) et [§7](guide/07-exemples-pedagogiques.md)).** [§3](guide/03-concepts-rust.md) réunit treize fiches courtes, chacune illustrée par un extrait du projet et reliée au fichier réel où le concept vit, puis un récapitulatif ([§3.14](guide/03-concepts-rust.md#sec-3.14)) qui relie chaque concept à ses fichiers et à l'exemple qui le démontre ; [§7](guide/07-exemples-pedagogiques.md) isole les mêmes notions dans des exemples autonomes exécutables (`cargo run --example …`), dont un exemple commenté de bout en bout. Les deux se lisent par petits bouts, au gré des besoins.
-- **Concevoir le jeu ([§4](guide/04-conception-du-jeu.md) à [§6](guide/06-specifications/README.md)).** [§4](guide/04-conception-du-jeu.md) fixe les règles — boucle de jeu, classes, progression, combat, objets, monde, quêtes, sauvegarde — et délimite le périmètre du MVP ; [§5](guide/05-architecture.md) en tire l'architecture (arborescence, dépendances entre modules, décisions d'architecture) ; [§6](guide/06-specifications/README.md) détaille l'API publique et les choix d'implémentation module par module. C'est le cœur conceptuel du guide : les règles du jeu expliquent pourquoi le code est découpé ainsi.
+- **Apprendre les concepts ([§3](guide/03-concepts-rust.md) et [§4](guide/04-exemples-pedagogiques.md)).** [§3](guide/03-concepts-rust.md) réunit treize fiches courtes, chacune illustrée par un extrait du projet et reliée au fichier réel où le concept vit, puis un récapitulatif ([§3.14](guide/03-concepts-rust.md#sec-3.14)) qui relie chaque concept à ses fichiers et à l'exemple qui le démontre ; [§4](guide/04-exemples-pedagogiques.md) isole les mêmes notions dans des exemples autonomes exécutables (`cargo run --example …`), dont un exemple commenté de bout en bout. Placés juste après les fiches, les exemples transforment chaque notion en pratique exécutable avant d'entrer dans la conception du jeu.
+- **Concevoir le jeu ([§5](guide/05-conception-du-jeu.md) à [§7](guide/07-specifications/README.md)).** [§5](guide/05-conception-du-jeu.md) fixe les règles — boucle de jeu, classes, progression, combat, objets, monde, quêtes, sauvegarde — et délimite le périmètre du MVP ; [§6](guide/06-architecture.md) en tire l'architecture (arborescence, dépendances entre modules, décisions d'architecture) ; [§7](guide/07-specifications/README.md) détaille l'API publique et les choix d'implémentation module par module. C'est le cœur conceptuel du guide : les règles du jeu expliquent pourquoi le code est découpé ainsi.
 - **Construire ([§8](guide/08-plan-implementation.md) à [§10](guide/10-conventions-de-code.md)).** [§8](guide/08-plan-implementation.md) découpe la réalisation en six phases compilables et testables, avec pour chacune les fichiers, les concepts et le critère d'acceptation ; [§9](guide/09-strategie-de-tests.md) explique comment les tests sont organisés (pyramide, RNG déterministe, test d'intégration, doc tests) ; [§10](guide/10-conventions-de-code.md) fixe les conventions de nommage, de commentaire, de formatage et de documentation que clippy et rustfmt vérifient.
 - **Consulter ([§11](guide/11-erreurs-compilateur.md) à [§17](guide/17-journal-de-progression.md)).** [§11](guide/11-erreurs-compilateur.md) apprend à lire les erreurs du compilateur, [§12](guide/12-pieges-et-anti-patterns.md) recense les pièges classiques et leurs remèdes, [§13](guide/13-glossaire.md) définit le vocabulaire technique, [§14](guide/14-correspondance-rust-book.md) relie chaque chapitre du Rust Book à une fiche et à un fichier, [§15](guide/15-faq.md) répond aux questions fréquentes, [§16](guide/16-auto-evaluation.md) propose une auto-évaluation par thème et [§17](guide/17-journal-de-progression.md) un journal de progression à cocher. Ces chapitres sont faits pour être feuilletés régulièrement, pas seulement à la fin.
 
-L'ordre est délibéré. Les concepts ([§3](guide/03-concepts-rust.md)) précèdent la conception du jeu ([§4](guide/04-conception-du-jeu.md)) pour que chaque notion Rust s'apprenne sur un extrait court, sans attendre toutes les règles ; ces règles viennent ensuite, puis l'architecture ([§5](guide/05-architecture.md)) et les spécifications ([§6](guide/06-specifications/README.md)) montrent comment elles se traduisent en modules. Les exemples autonomes ([§7](guide/07-exemples-pedagogiques.md)) prolongent [§3](guide/03-concepts-rust.md) et se lancent juste avant d'attaquer le plan de construction ([§8](guide/08-plan-implementation.md)) ; chaque phase du plan s'appuie ensuite sur les tests ([§9](guide/09-strategie-de-tests.md)) et les conventions ([§10](guide/10-conventions-de-code.md)).
+L'ordre est délibéré. Les concepts ([§3](guide/03-concepts-rust.md)) précèdent les exemples autonomes ([§4](guide/04-exemples-pedagogiques.md)) : chaque notion Rust s'apprend sur un extrait court, puis se met en pratique dans un exemple exécutable. Viennent ensuite les règles du jeu ([§5](guide/05-conception-du-jeu.md)), l'architecture ([§6](guide/06-architecture.md)) et les spécifications ([§7](guide/07-specifications/README.md)), qui montrent comment ces règles se traduisent en modules ; chaque phase du plan de construction ([§8](guide/08-plan-implementation.md)) s'appuie ensuite sur les tests ([§9](guide/09-strategie-de-tests.md)) et les conventions ([§10](guide/10-conventions-de-code.md)).
 
 Enfin, ne garde pas les sections 11 à 17 pour la fin et n'hésite pas à y sauter régulièrement, même en cours de lecture ou de code : elles sont faites pour être consultées par petits bouts. Quand une erreur pointe, qu'un terme échappe ou qu'une question se pose, le glossaire ([§13](guide/13-glossaire.md)), la correspondance avec le Rust Book ([§14](guide/14-correspondance-rust-book.md)), les pièges ([§12](guide/12-pieges-et-anti-patterns.md)) ou la FAQ ([§15](guide/15-faq.md)) répondent souvent en quelques lignes. Les deux parcours de [§0.2](#sec-0.2) déclinent cette carte selon que tu préfères comprendre avant de coder ou apprendre au fil du code.
 
@@ -121,9 +121,9 @@ Aucune connaissance préalable de Rust n'est nécessaire : le guide part de zér
 
 Tu peux lire ce guide de deux façons ; choisis celle qui te ressemble, et n'hésite pas à mélanger.
 
-**Parcours A — lire le guide avant de coder (recommandé).** Lis d'abord les sections 1 à 5 : tu auras une carte mentale complète du projet. Ensuite, survole les sections 6 à 8. Quand tu passes à l'implémentation, garde le guide ouvert et relis les fiches de la section 3 en même temps que le fichier de code correspondant.
+**Parcours A — lire le guide avant de coder (recommandé).** Lis d'abord les sections 1 à 6 : tu auras une carte mentale complète du projet, concepts et exemples compris. Ensuite, survole les sections 7 et 8. Quand tu passes à l'implémentation, garde le guide ouvert et relis les fiches de la section 3 en même temps que le fichier de code correspondant.
 
-**Parcours B — apprendre au fil du code.** Commence par la Phase 0 (mise en place : `Cargo.toml` et arborescence, [§8](guide/08-plan-implementation.md)), puis enchaîne directement sur la Phase 1 ; lis ensuite les fiches de la section 3 au fur et à mesure des concepts que tu rencontres ([§3.1](guide/03-concepts-rust.md#sec-3.1), [§3.4](guide/03-concepts-rust.md#sec-3.4), [§3.7](guide/03-concepts-rust.md#sec-3.7), [§3.11](guide/03-concepts-rust.md#sec-3.11)…). Chaque module de la section 6 indique quels concepts il illustre : tu sauras donc toujours quelle fiche ouvrir.
+**Parcours B — apprendre au fil du code.** Commence par la Phase 0 (mise en place : `Cargo.toml` et arborescence, [§8](guide/08-plan-implementation.md)), puis enchaîne directement sur la Phase 1 ; lis ensuite les fiches de la section 3 au fur et à mesure des concepts que tu rencontres ([§3.1](guide/03-concepts-rust.md#sec-3.1), [§3.4](guide/03-concepts-rust.md#sec-3.4), [§3.7](guide/03-concepts-rust.md#sec-3.7), [§3.11](guide/03-concepts-rust.md#sec-3.11)…). Chaque module de la section 7 indique quels concepts il illustre : tu sauras donc toujours quelle fiche ouvrir.
 
 ### <a id="sec-0.3"></a>0.3 Conventions de commentaires dans le code
 
@@ -142,7 +142,7 @@ Dans tout le code de ce projet, tu rencontreras les mêmes marqueurs de commenta
 
 Ces marqueurs s'emploient indifféremment dans les commentaires de ligne (`// CONCEPT: …`) et dans les commentaires de documentation (`/// CONCEPT: …` au-dessus d'un élément, `//! CONCEPT: …` en tête de module) : c'est la pratique suivie par tout le code de ce dépôt.
 
-Voici un extrait du trait `Entity` commenté selon ces conventions — la définition canonique complète est en [§6.2](guide/06-specifications/06.02-traits-entity.md), et sa syntaxe (`trait`, méthode par défaut, `&self`) est expliquée en [§3.7](guide/03-concepts-rust.md#sec-3.7).
+Voici un extrait du trait `Entity` commenté selon ces conventions — la définition canonique complète est en [§7.2](guide/07-specifications/07.02-traits-entity.md), et sa syntaxe (`trait`, méthode par défaut, `&self`) est expliquée en [§3.7](guide/03-concepts-rust.md#sec-3.7).
 
 ```rust
 /// Trait de base pour toute entité du jeu.

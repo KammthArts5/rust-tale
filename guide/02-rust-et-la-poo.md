@@ -37,7 +37,7 @@ class Player extends Character { Inventory inventory; }
 class Enemy extends Character { LootTable loot; }
 ```
 
-En Rust, l'héritage n'existe pas : tu composes. Concrètement, `Player` et `Enemy` contiennent tous deux un `Character`, et chacun ajoute ce qui lui est propre. Les extraits ci-dessous anticipent les fiches [§3.4](03-concepts-rust.md#sec-3.4) (structs et `impl`) et [§3.7](03-concepts-rust.md#sec-3.7) (traits) : ce sont des extraits simplifiés du code final (définitions canoniques en [§6.7](06-specifications/06.07-game-entity.md) et [§6.2](06-specifications/06.02-traits-entity.md)), dont la syntaxe sera reprise en détail :
+En Rust, l'héritage n'existe pas : tu composes. Concrètement, `Player` et `Enemy` contiennent tous deux un `Character`, et chacun ajoute ce qui lui est propre. Les extraits ci-dessous anticipent les fiches [§3.4](03-concepts-rust.md#sec-3.4) (structs et `impl`) et [§3.7](03-concepts-rust.md#sec-3.7) (traits) : ce sont des extraits simplifiés du code final (définitions canoniques en [§7.7](07-specifications/07.07-game-entity.md) et [§7.2](07-specifications/07.02-traits-entity.md)), dont la syntaxe sera reprise en détail :
 
 ```rust
 // Rust — Player et Enemy CONTIENNENT un Character
@@ -170,7 +170,7 @@ La différence entre les deux dernières est invisible à l'appel — `duel(&her
 | Erreurs à la compilation | Très tôt (match exhaustif) | Très tôt | Tôt (object safety) |
 | Usage typique | États, commandes, items | Hot paths, API génériques | Inventaire, plugins, I/O |
 
-**Dans le jeu, les trois outils cohabitent** : les commandes et les événements sont des enums ([§3.5](03-concepts-rust.md#sec-3.5)), les dés et la boucle d'I/O sont génériques ([§3.8](03-concepts-rust.md#sec-3.8)), et l'équipement passe par des trait objects ([§3.9](03-concepts-rust.md#sec-3.9)). Les deux approches se combinent même : `InventoryItem` est un **enum de trait objects** — un ensemble fermé de catégories (équiper, consommer, quête) dont deux portent des types ouverts (`Box<dyn …>`, alias définis en [§6.5](06-specifications/06.05-traits-dynamic.md)).
+**Dans le jeu, les trois outils cohabitent** : les commandes et les événements sont des enums ([§3.5](03-concepts-rust.md#sec-3.5)), les dés et la boucle d'I/O sont génériques ([§3.8](03-concepts-rust.md#sec-3.8)), et l'équipement passe par des trait objects ([§3.9](03-concepts-rust.md#sec-3.9)). Les deux approches se combinent même : `InventoryItem` est un **enum de trait objects** — un ensemble fermé de catégories (équiper, consommer, quête) dont deux portent des types ouverts (`Box<dyn …>`, alias définis en [§7.5](07-specifications/07.05-traits-dynamic.md)).
 
 Les fiches [§3.5](03-concepts-rust.md#sec-3.5) (enums), [§3.8](03-concepts-rust.md#sec-3.8) (génériques) et [§3.9](03-concepts-rust.md#sec-3.9) (trait objects) reprennent chacun de ces outils avec le code du projet.
 

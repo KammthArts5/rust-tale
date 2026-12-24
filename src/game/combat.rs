@@ -252,7 +252,7 @@ impl Combat {
     }
 }
 
-/// Nom français de l'attaque spéciale de chaque classe (table §4.2).
+/// Nom français de l'attaque spéciale de chaque classe (table §5.2).
 fn special_name(class: CharacterClass) -> &'static str {
     match class {
         CharacterClass::Warrior => "Frappe puissante",
@@ -282,7 +282,7 @@ fn resolve_attack<R: Rng>(
     AttackOutcome { damage, crit }
 }
 
-/// Dégâts de la spéciale de classe (sans jet de critique, cf. table §4.4).
+/// Dégâts de la spéciale de classe (sans jet de critique, cf. table §5.4).
 /// La cible est le premier ennemi vivant (cf. `play_round`).
 fn special_damage(player: &Player, target: &Enemy) -> u32 {
     match player.class {

@@ -47,7 +47,7 @@ Après chaque phase, vérifie que tu sais répondre **sans regarder le code**. C
     <details>
     <summary>Réponse</summary>
 
-    `&mut player` emprunte tout le `Player` ; accéder à `player.inventory` derrière un autre emprunt crée un conflit (E0499 ou E0502). `Player::equip_item` découpe les champs (`let Player { character, inventory, .. } = self`) pour emprunter les deux **disjointement**. Voir [§3.2](03-concepts-rust.md#sec-3.2) et [§6.7](06-specifications/06.07-game-entity.md).
+    `&mut player` emprunte tout le `Player` ; accéder à `player.inventory` derrière un autre emprunt crée un conflit (E0499 ou E0502). `Player::equip_item` découpe les champs (`let Player { character, inventory, .. } = self`) pour emprunter les deux **disjointement**. Voir [§3.2](03-concepts-rust.md#sec-3.2) et [§7.7](07-specifications/07.07-game-entity.md).
 
     </details>
 
@@ -181,7 +181,7 @@ Après chaque phase, vérifie que tu sais répondre **sans regarder le code**. C
     <details>
     <summary>Réponse</summary>
 
-    Parce que l'inventaire doit **posséder** ses objets : une référence imposerait une lifetime à toute la structure et interdirait de stocker ou déplacer les objets librement. D'où `InventoryItem`, un enum de `Box<dyn …>`. Voir [§3.9](03-concepts-rust.md#sec-3.9) et [§6.6](06-specifications/06.06-items.md).
+    Parce que l'inventaire doit **posséder** ses objets : une référence imposerait une lifetime à toute la structure et interdirait de stocker ou déplacer les objets librement. D'où `InventoryItem`, un enum de `Box<dyn …>`. Voir [§3.9](03-concepts-rust.md#sec-3.9) et [§7.6](07-specifications/07.06-items.md).
 
     </details>
 
@@ -190,7 +190,7 @@ Après chaque phase, vérifie que tu sais répondre **sans regarder le code**. C
     <details>
     <summary>Réponse</summary>
 
-    Un seul propriétaire évite `Rc<RefCell<…>>` et les conflits d'emprunt : chaque action reçoit `&mut` (ou des emprunts disjoints de champs) là où il faut, et tout reste testable sans état global. Voir [§3.13](03-concepts-rust.md#sec-3.13) et [§5.4](05-architecture.md#sec-5.4).
+    Un seul propriétaire évite `Rc<RefCell<…>>` et les conflits d'emprunt : chaque action reçoit `&mut` (ou des emprunts disjoints de champs) là où il faut, et tout reste testable sans état global. Voir [§3.13](03-concepts-rust.md#sec-3.13) et [§6.4](06-architecture.md#sec-6.4).
 
     </details>
 

@@ -4,20 +4,20 @@
 
 Le projet se construit en six phases, chacune livrant quelque chose de compilable et de testable. Pour chaque phase, tu trouveras l'objectif, les fichiers à créer, les concepts mis en œuvre, les tests attendus et un critère d'acceptation.
 
-**Tableau de bord par phase.** Pour ne pas naviguer à vue entre les chapitres, chaque phase est reliée ci-dessous à ses modules ([§6](06-specifications/README.md)), à ses fiches de concepts ([§3](03-concepts-rust.md)), à ses exemples exécutables ([§7](07-exemples-pedagogiques.md)) et aux thèmes d'auto-évaluation concernés ([§16](16-auto-evaluation.md)) :
+**Tableau de bord par phase.** Pour ne pas naviguer à vue entre les chapitres, chaque phase est reliée ci-dessous à ses modules ([§7](07-specifications/README.md)), à ses fiches de concepts ([§3](03-concepts-rust.md)), à ses exemples exécutables ([§4](04-exemples-pedagogiques.md)) et aux thèmes d'auto-évaluation concernés ([§16](16-auto-evaluation.md)) :
 
-| Phase | Modules §6 | Fiches §3 | Exemples §7 | Thèmes §16 |
+| Phase | Modules §7 | Fiches §3 | Exemples §4 | Thèmes §16 |
 |-------|------------|-----------|-------------|------------|
-| **0** | [§6.16](06-specifications/06.16-lib-main-prelude.md) (arborescence, [§1.4](01-mise-en-place.md#sec-1.4)) | — | — | — |
-| **1** | [§6.1](06-specifications/06.01-errors.md) à [§6.5](06-specifications/06.05-traits-dynamic.md), [§6.13](06-specifications/06.13-systems-dice.md), [§6.16](06-specifications/06.16-lib-main-prelude.md) | [§3.7](03-concepts-rust.md#sec-3.7), [§3.8](03-concepts-rust.md#sec-3.8), [§3.11](03-concepts-rust.md#sec-3.11), [§3.12](03-concepts-rust.md#sec-3.12) | `01_ownership`, `03_traits` | [Traits et génériques · Erreurs](16-auto-evaluation.md) |
-| **2** | [§6.6](06-specifications/06.06-items.md), [§6.7](06-specifications/06.07-game-entity.md), [§6.8](06-specifications/06.08-game-inventory.md) | [§3.1](03-concepts-rust.md#sec-3.1), [§3.2](03-concepts-rust.md#sec-3.2), [§3.4](03-concepts-rust.md#sec-3.4), [§3.5](03-concepts-rust.md#sec-3.5), [§3.9](03-concepts-rust.md#sec-3.9) | `02_structs_enums` | [Ownership et borrowing · Enums et matching](16-auto-evaluation.md) |
-| **3** | [§6.9](06-specifications/06.09-game-combat.md), [§6.10](06-specifications/06.10-game-quest.md), [§6.11](06-specifications/06.11-game-world.md) | [§3.2](03-concepts-rust.md#sec-3.2), [§3.3](03-concepts-rust.md#sec-3.3), [§3.6](03-concepts-rust.md#sec-3.6), [§3.9](03-concepts-rust.md#sec-3.9) | `04_generics_vs_dyn`, `05_lifetimes` | [Ownership et borrowing · Enums et matching](16-auto-evaluation.md) |
-| **4** | [§6.12](06-specifications/06.12-game-mod.md), [§6.14](06-specifications/06.14-systems-input.md), [§6.16](06-specifications/06.16-lib-main-prelude.md) | [§3.6](03-concepts-rust.md#sec-3.6), [§3.8](03-concepts-rust.md#sec-3.8), [§3.10](03-concepts-rust.md#sec-3.10) | `06_errors` | [Tous les thèmes](16-auto-evaluation.md) |
-| **5** | [§6.12](06-specifications/06.12-game-mod.md), [§6.15](06-specifications/06.15-systems-save.md) | [§3.12](03-concepts-rust.md#sec-3.12) (serde, DTO) | — | [Architecture](16-auto-evaluation.md) |
+| **0** | [§7.16](07-specifications/07.16-lib-main-prelude.md) (arborescence, [§1.4](01-mise-en-place.md#sec-1.4)) | — | — | — |
+| **1** | [§7.1](07-specifications/07.01-errors.md) à [§7.5](07-specifications/07.05-traits-dynamic.md), [§7.13](07-specifications/07.13-systems-dice.md), [§7.16](07-specifications/07.16-lib-main-prelude.md) | [§3.7](03-concepts-rust.md#sec-3.7), [§3.8](03-concepts-rust.md#sec-3.8), [§3.11](03-concepts-rust.md#sec-3.11), [§3.12](03-concepts-rust.md#sec-3.12) | `01_ownership`, `03_traits` | [Traits et génériques · Erreurs](16-auto-evaluation.md) |
+| **2** | [§7.6](07-specifications/07.06-items.md), [§7.7](07-specifications/07.07-game-entity.md), [§7.8](07-specifications/07.08-game-inventory.md) | [§3.1](03-concepts-rust.md#sec-3.1), [§3.2](03-concepts-rust.md#sec-3.2), [§3.4](03-concepts-rust.md#sec-3.4), [§3.5](03-concepts-rust.md#sec-3.5), [§3.9](03-concepts-rust.md#sec-3.9) | `02_structs_enums` | [Ownership et borrowing · Enums et matching](16-auto-evaluation.md) |
+| **3** | [§7.9](07-specifications/07.09-game-combat.md), [§7.10](07-specifications/07.10-game-quest.md), [§7.11](07-specifications/07.11-game-world.md) | [§3.2](03-concepts-rust.md#sec-3.2), [§3.3](03-concepts-rust.md#sec-3.3), [§3.6](03-concepts-rust.md#sec-3.6), [§3.9](03-concepts-rust.md#sec-3.9) | `04_generics_vs_dyn`, `05_lifetimes` | [Ownership et borrowing · Enums et matching](16-auto-evaluation.md) |
+| **4** | [§7.12](07-specifications/07.12-game-mod.md), [§7.14](07-specifications/07.14-systems-input.md), [§7.16](07-specifications/07.16-lib-main-prelude.md) | [§3.6](03-concepts-rust.md#sec-3.6), [§3.8](03-concepts-rust.md#sec-3.8), [§3.10](03-concepts-rust.md#sec-3.10) | `06_errors` | [Tous les thèmes](16-auto-evaluation.md) |
+| **5** | [§7.12](07-specifications/07.12-game-mod.md), [§7.15](07-specifications/07.15-systems-save.md) | [§3.12](03-concepts-rust.md#sec-3.12) (serde, DTO) | — | [Architecture](16-auto-evaluation.md) |
 
 Le journal ([§17](17-journal-de-progression.md)) reprend les mêmes éléments, phase par phase, avec les critères d'acceptation à cocher.
 
-Enfin, chaque phase se clôt par des **exercices facultatifs « À toi de jouer »** : chacun correspond à un `// EXERCICE:` déjà annoté dans le code, au fichier indiqué. Le récapitulatif complet, toutes phases confondues, est en [§7.4](07-exemples-pedagogiques.md#sec-7.4).
+Enfin, chaque phase se clôt par des **exercices facultatifs « À toi de jouer »** : chacun correspond à un `// EXERCICE:` déjà annoté dans le code, au fichier indiqué. Le récapitulatif complet, toutes phases confondues, est en [§4.4](04-exemples-pedagogiques.md#sec-4.4).
 
 > **Rituel de fin de phase** : une phase n'est terminée que si ces quatre commandes passent sans erreur — `cargo check`, `cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check`. Si une commande échoue, lis l'erreur avec la méthode du [§11](11-erreurs-compilateur.md) et vérifie la checklist du [§12.7](12-pieges-et-anti-patterns.md#sec-12.7) avant de committer ; coche ensuite le journal ([§17](17-journal-de-progression.md)) et passe l'auto-évaluation ([§16](16-auto-evaluation.md)) sur les thèmes de la phase.
 
@@ -113,7 +113,7 @@ Enfin, chaque phase se clôt par des **exercices facultatifs « À toi de jouer 
 - combat seedé : ordre déterministe, victoire/défaite/fuite correctes ;
 - spéciale : cooldown, dégâts par classe, ciblage mort/ hors bornes ;
 - quête : 3 gobelins tués sur 5 → 60 % de progression ;
-- monde : chaque sortie a un retour cohérent ; IDs/table [§4.6](04-conception-du-jeu.md#sec-4.6) respectés.
+- monde : chaque sortie a un retour cohérent ; IDs/table [§5.6](05-conception-du-jeu.md#sec-5.6) respectés.
 
 **Critère d'acceptation** : un combat complet, une quête et un parcours du monde se déroulent en test, sans I/O.
 
@@ -188,4 +188,4 @@ Enfin, chaque phase se clôt par des **exercices facultatifs « À toi de jouer 
 
 ---
 
-[← §7. Exemples pédagogiques](07-exemples-pedagogiques.md) · [§9. Stratégie de tests →](09-strategie-de-tests.md)
+[← §7. Spécifications des modules](07-specifications/README.md) · [§9. Stratégie de tests →](09-strategie-de-tests.md)

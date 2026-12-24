@@ -1,10 +1,10 @@
 [← Sommaire](../GUIDE.md)
 
-# 4. Conception du jeu
+# 5. Conception du jeu
 
-Cette section définit les règles du jeu lui-même : ce que le joueur peut faire, ce qu'il rencontre, et comment la partie se sauvegarde. Chaque règle correspond à du code réel ; les renvois pointent vers les spécifications détaillées de la section 6.
+Cette section définit les règles du jeu lui-même : ce que le joueur peut faire, ce qu'il rencontre, et comment la partie se sauvegarde. Chaque règle correspond à du code réel ; les renvois pointent vers les spécifications détaillées de la section 7.
 
-## 4.1 Boucle de gameplay
+## 5.1 Boucle de gameplay
 
 Voici le cycle que vit le joueur, du lancement à la fin de partie :
 
@@ -32,7 +32,7 @@ Voici le cycle que vit le joueur, du lancement à la fin de partie :
 └────────────────────────────────────────────────────────────┘
 ```
 
-> Deux précisions sur ce schéma : les `GameEvent` ne circulent pas dans un « bus » asynchrone — c'est une simple valeur d'enum que `Game` passe à `QuestLog::notify`, qui met à jour les quêtes et retourne les messages à afficher ([§6.10](06-specifications/06.10-game-quest.md)) ; et la boucle ne s'arrête qu'à la défaite ou à la fin de la quête principale, alors qu'après une victoire ou une fuite elle reprend à l'exploration.
+> Deux précisions sur ce schéma : les `GameEvent` ne circulent pas dans un « bus » asynchrone — c'est une simple valeur d'enum que `Game` passe à `QuestLog::notify`, qui met à jour les quêtes et retourne les messages à afficher ([§7.10](07-specifications/07.10-game-quest.md)) ; et la boucle ne s'arrête qu'à la défaite ou à la fin de la quête principale, alors qu'après une victoire ou une fuite elle reprend à l'exploration.
 
 Concrètement, chaque tour de jeu se déroule ainsi :
 
@@ -44,9 +44,9 @@ Concrètement, chaque tour de jeu se déroule ainsi :
 6. Mettre à jour les quêtes (`QuestLog::notify`) ; afficher les messages de progression et appliquer les récompenses des quêtes terminées.
 7. Vérifier les conditions de fin : la défaite ou la quête principale terminée met fin à la partie, et la partie se sauvegarde si le joueur l'a demandé.
 
-## <a id="sec-4.2"></a>4.2 Classes et statistiques
+## <a id="sec-5.2"></a>5.2 Classes et statistiques
 
-Dans le MVP (le périmètre minimal du jeu, défini en [§4.10](#sec-4.10)), une partie neuve incarne Aria, guerrière. Les trois classes restent disponibles via `Player::new` (tests et extensions) ; chacune détermine les statistiques de départ, la chance de coup critique et l'attaque spéciale :
+Dans le MVP (le périmètre minimal du jeu, défini en [§5.10](#sec-5.10)), une partie neuve incarne Aria, guerrière. Les trois classes restent disponibles via `Player::new` (tests et extensions) ; chacune détermine les statistiques de départ, la chance de coup critique et l'attaque spéciale :
 
 | Classe | PV | Attaque | Défense | Vitesse | Critique | Spéciale (tous les 3 tours) |
 |--------|----|---------|---------|---------|----------|------------------------------|
@@ -55,9 +55,9 @@ Dans le MVP (le périmètre minimal du jeu, défini en [§4.10](#sec-4.10)), une
 | **Voleur** | 95 | 11 | 6 | 14 | 20 % | *Attaque sournoise* : coup critique garanti |
 
 - La **spéciale** ne consomme pas de mana, pour rester simple : un compteur de temps de recharge, `special_cooldown`, fait le travail. À 0, la spéciale est disponible. L'utiliser remet le compteur à 3 ; à la fin de chaque round, s'il est positif, il diminue de 1 ; au début de chaque combat, `Game::maybe_start_combat` le remet à 0. Concrètement, une spéciale utilisée au tour 1 redevient disponible au tour 4. Si tu veux aller plus loin, des points de mana sont une extension possible.
-- La **fuite** est une action de combat résolue par un jet de dé — sa formule est en [§4.4](#sec-4.4).
+- La **fuite** est une action de combat résolue par un jet de dé — sa formule est en [§5.4](#sec-5.4).
 
-## <a id="sec-4.3"></a>4.3 Progression
+## <a id="sec-5.3"></a>5.3 Progression
 
 Le joueur gagne de l'XP en vainquant des ennemis ; voici comment elle se convertit en niveaux.
 
@@ -72,7 +72,7 @@ Le joueur gagne de l'XP en vainquant des ennemis ; voici comment elle se convert
 
 - À chaque montée de niveau, les PV sont restaurés au maximum — un choix classique, qui garde le jeu lisible.
 
-## <a id="sec-4.4"></a>4.4 Combat
+## <a id="sec-5.4"></a>5.4 Combat
 
 **Formules de combat** (toutes documentées dans le code) :
 
@@ -85,7 +85,7 @@ fuite           = d100 ≤ clamp(40 + vitesse_joueur − vitesse_ennemi_max, 10,
                   où vitesse_ennemi_max = vitesse du plus rapide des ennemis vivants
 ```
 
-**Effet des spéciales (cooldown de 3 tours, voir [§4.2](#sec-4.2)) :**
+**Effet des spéciales (cooldown de 3 tours, voir [§5.2](#sec-5.2)) :**
 
 | Classe | Spéciale | Dégâts |
 |--------|----------|--------|
@@ -106,11 +106,11 @@ La spéciale cible le **premier ennemi vivant** (plus petit index de `Combat::en
 3. **Initiative au round 1** : si le joueur n'a pas gagné l'initiative, les ennemis vivants agissent **avant** lui — et, comme ils ripostent aussi après son action (étape 4), une initiative adverse leur donne deux salves d'attaques dans ce round. Si le joueur meurt pendant le premier tour, le round s'arrête (`Defeat`) sans exécuter son action. Sinon, son action validée est exécutée.
 4. **Tours des ennemis vivants** (ordre de vitesse décroissante) : chacun attaque le joueur avec `resolve_attack` (critique possible à 5 %). Si le joueur meurt, les ennemis restants n'agissent pas.
 5. **Fin du round** : le cooldown de spéciale décrémente s'il est positif, puis on vérifie la fin du combat — `Victory` si tous les ennemis sont morts, `Defeat` si le joueur est à 0 PV, `Fled` si la fuite a réussi. En cas de fuite réussie, les ennemis n'attaquent pas ce round.
-6. **Butin et XP** : gérés par `Game::after_combat`, uniquement en cas de `Victory` — l'XP vaut la somme des `xp_reward` des ennemis vaincus, et le butin suit la table [§4.8](#sec-4.8). Une fois le combat terminé, `Game` remet `combat` à `None`.
+6. **Butin et XP** : gérés par `Game::after_combat`, uniquement en cas de `Victory` — l'XP vaut la somme des `xp_reward` des ennemis vaincus, et le butin suit la table [§5.8](#sec-5.8). Une fois le combat terminé, `Game` remet `combat` à `None`.
 
 **Note d'architecture** : le combat n'emprunte jamais le joueur en même temps que les ennemis. `Combat` possède le `Vec<Enemy>`, et reçoit à chaque action un `&mut Player` et un `&mut Dice<R>`. Aucun `RefCell` n'est nécessaire (voir [§3.13](03-concepts-rust.md#sec-3.13)).
 
-## 4.5 Objets et équipement
+## 5.5 Objets et équipement
 
 | Objet | Catégorie | Effet | Où le trouver |
 |-------|-----------|-------|---------------|
@@ -134,7 +134,7 @@ La spéciale cible le **premier ennemi vivant** (plus petit index de `Combat::en
 - Les bonus s'additionnent (`StatBonus` implémente `Add`) et s'appliquent aux statistiques **effectives** : attaque, défense, vitesse et PV max valent leur valeur de base plus le bonus correspondant. Après un changement d'équipement, les PV courants sont bornés aux PV max effectifs — voir `Player::equip_item` et `Player::unequip_slot`.
 - Les noms d'objets comparés par le jeu — « Potion de soin », « Herbe de lune », « Clé de la crypte » — sont centralisés dans `items/mod.rs` sous forme de constantes (`POTION_NAME`, `MOON_HERB_NAME`, `CRYPT_KEY_NAME`), importées par `game` pour éviter les fautes de frappe.
 
-## <a id="sec-4.6"></a>4.6 Monde et exploration
+## <a id="sec-5.6"></a>5.6 Monde et exploration
 
 **Carte (sorties explicites et symétriques) :**
 
@@ -159,7 +159,7 @@ Les sorties sont symétriques : chaque arête du cycle se parcourt dans les deux
 **Rencontres aléatoires.** Chaque entrée dans une zone non sûre suit trois règles :
 1. un jet `dice.percent(location.encounter_chance)` décide si une rencontre se produit ;
 2. en cas de succès, un ennemi est tiré au hasard parmi `location.enemies` (tirage uniforme, via un index `Dice::roll`), et un combat démarre ;
-3. les ennemis utilisent les statistiques fixes de la table [§4.8](#sec-4.8) — aucun ajustement selon le niveau du joueur dans le MVP ; un tel ajustement est une extension possible.
+3. les ennemis utilisent les statistiques fixes de la table [§5.8](#sec-5.8) — aucun ajustement selon le niveau du joueur dans le MVP ; un tel ajustement est une extension possible.
 
 Le Donjon fait exception : aucune rencontre aléatoire (`encounter_chance = 0`, `enemies = []`). Entrer dans le Donjon alors que `boss_defeated` est faux déclenche directement le combat contre le Dragon de cendre. Après la victoire, `boss_defeated` passe à vrai et est sauvegardé : le Donjon reste vide aux entrées suivantes. Enfin, si le Dragon a été vaincu avant de parler à l'Ancien, le premier dialogue avec l'Ancien émet aussi `EnemyKilled(Dragon)`, pour que l'objectif de la quête principale ne reste pas bloqué.
 
@@ -167,7 +167,7 @@ Le Donjon fait exception : aucune rencontre aléatoire (`encounter_chance = 0`, 
 
 ---
 
-## 4.7 Quêtes
+## 5.7 Quêtes
 
 **Quête principale — « La Lame de l'Aube »** (`QuestId(1)`)
 
@@ -248,7 +248,7 @@ pub enum GameEvent {
 
 ---
 
-## <a id="sec-4.8"></a>4.8 Ennemis et PNJ
+## <a id="sec-5.8"></a>5.8 Ennemis et PNJ
 
 | Ennemi | PV | ATQ | DEF | VIT | XP | Zone | Butin (à la victoire) |
 |--------|----|-----|-----|-----|----|------|-----------------------|
@@ -273,7 +273,7 @@ Enfin, le Dragon rapporte aussi sa récompense de quête via `QuestRewards`, qua
 | Marchand | *(extension, absent du MVP)* | boutique | « Des potions ? J'en ai ! » |
 | Forgeron | *(extension, absent du MVP)* | réparation | « Ta lame est émoussée. » |
 
-## <a id="sec-4.9"></a>4.9 Sauvegarde
+## <a id="sec-5.9"></a>5.9 Sauvegarde
 
 - Format **JSON** lisible (`save.json`).
 - **Principe clé** : les trait objects (`Box<dyn Consumable>`) ne sont **pas** sérialisables. La sauvegarde stocke donc des **données** (`ItemBlueprint`), pas du comportement ; au chargement, le jeu reconstruit les objets avec `ItemBlueprint::instantiate()`.
@@ -317,7 +317,7 @@ impl ItemBlueprint {
 }
 ```
 
-Exemple de fichier de sauvegarde (forme exacte des DTO en [§6.15](06-specifications/06.15-systems-save.md)) :
+Exemple de fichier de sauvegarde (forme exacte des DTO en [§7.15](07-specifications/07.15-systems-save.md)) :
 
 ```json
 {
@@ -364,7 +364,7 @@ Exemple de fichier de sauvegarde (forme exacte des DTO en [§6.15](06-specificat
 
 > Trois choix méritent une explication :
 >
-> - **`boss_defeated`** mémorise la victoire contre le Dragon (voir [§4.6](#sec-4.6)) : sans ce drapeau, le boss réapparaîtrait à chaque entrée, ou resterait inaccessible si la quête n'était pas encore commencée.
+> - **`boss_defeated`** mémorise la victoire contre le Dragon (voir [§5.6](#sec-5.6)) : sans ce drapeau, le boss réapparaîtrait à chaque entrée, ou resterait inaccessible si la quête n'était pas encore commencée.
 > - **Les stats de `PlayerSave` sont les stats de base** du `Character` — celles de la classe et des montées de niveau, hors bonus d'équipement. Au chargement, les objets équipés sont reconstruits depuis `equipped`, et les bonus sont recalculés dynamiquement : aucun double comptage.
 > - **`equipped` est un `BTreeMap<EquipmentSlot, ItemBlueprint>`** : l'ordre des clés est déterministe, et les clés d'énumération unité se sérialisent en chaînes JSON (`"MainHand"`).
 >
@@ -372,7 +372,7 @@ Exemple de fichier de sauvegarde (forme exacte des DTO en [§6.15](06-specificat
 
 ---
 
-## <a id="sec-4.10"></a>4.10 Périmètre MVP vs extensions
+## <a id="sec-5.10"></a>5.10 Périmètre MVP vs extensions
 
 Pour finir, une frontière claire : ce que le MVP couvre, et ce que tu pourrais ajouter ensuite.
 
@@ -399,4 +399,4 @@ Pour finir, une frontière claire : ce que le MVP couvre, et ce que tu pourrais 
 
 ---
 
-[← §3. Concepts Rust illustrés](03-concepts-rust.md) · [§5. Architecture du projet →](05-architecture.md)
+[← §4. Exemples pédagogiques](04-exemples-pedagogiques.md) · [§6. Architecture du projet →](06-architecture.md)

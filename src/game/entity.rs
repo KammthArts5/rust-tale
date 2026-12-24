@@ -68,7 +68,7 @@ pub enum CharacterClass {
 }
 
 impl CharacterClass {
-    /// (PV max, attaque, défense, vitesse) de départ — table §4.2.
+    /// (PV max, attaque, défense, vitesse) de départ — table §5.2.
     pub fn base_stats(self) -> (u32, u32, u32, u32) {
         match self {
             CharacterClass::Warrior => (120, 14, 8, 8),
@@ -77,7 +77,7 @@ impl CharacterClass {
         }
     }
 
-    /// Gains par niveau (PV max, attaque, défense, vitesse) — table §4.3.
+    /// Gains par niveau (PV max, attaque, défense, vitesse) — table §5.3.
     pub fn level_gains(self) -> (u32, u32, u32, u32) {
         match self {
             CharacterClass::Warrior => (12, 2, 1, 0),
@@ -173,7 +173,7 @@ pub struct Npc {
 }
 
 impl Enemy {
-    /// Construit un ennemi avec les stats fixes de la table §4.8.
+    /// Construit un ennemi avec les stats fixes de la table §5.8.
     pub fn new(kind: EnemyKind) -> Self {
         let (name, max_hp, attack, defense, speed, xp_reward) = match kind {
             EnemyKind::Goblin => ("Gobelin", 30, 6, 2, 9, 20),
@@ -204,7 +204,7 @@ impl Npc {
 
 impl Player {
     /// Crée un joueur niveau 1 avec le sac de départ :
-    /// Épée rouillée (non équipée) + 2 Potions de soin (cf. §4.5).
+    /// Épée rouillée (non équipée) + 2 Potions de soin (cf. §5.5).
     pub fn new(name: impl Into<String>, class: CharacterClass) -> Self {
         let (max_hp, attack, defense, speed) = class.base_stats();
         let mut inventory = Inventory::new(MAX_INVENTORY_CAPACITY);

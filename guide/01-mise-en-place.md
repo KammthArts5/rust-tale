@@ -34,7 +34,7 @@ rust-tale/
 └── target/
 ```
 
-Le crate s'appelle `rust-tale` : c'est le nom du paquet dans `Cargo.toml`. Comme les identifiants Rust n'acceptent pas de tiret, Cargo en dérive l'identifiant de crate `rust_tale`, celui qu'utilisent les imports externes (`use rust_tale::…` dans `main.rs`, les `tests/` et les doc tests, voir [§6.16](06-specifications/06.16-lib-main-prelude.md)). À l'intérieur du crate, le mot-clé `crate::…` ne dépend pas du nom du package : les imports entre modules restent inchangés.
+Le crate s'appelle `rust-tale` : c'est le nom du paquet dans `Cargo.toml`. Comme les identifiants Rust n'acceptent pas de tiret, Cargo en dérive l'identifiant de crate `rust_tale`, celui qu'utilisent les imports externes (`use rust_tale::…` dans `main.rs`, les `tests/` et les doc tests, voir [§7.16](07-specifications/07.16-lib-main-prelude.md)). À l'intérieur du crate, le mot-clé `crate::…` ne dépend pas du nom du package : les imports entre modules restent inchangés.
 
 ## <a id="sec-1.3"></a>1.3 `Cargo.toml` cible (commenté)
 
@@ -58,7 +58,7 @@ thiserror = "2"           # dérivation ergonomique d'erreurs
 
 ## <a id="sec-1.4"></a>1.4 Structure cible des dossiers
 
-Voici à quoi ressemblera l'arborescence à la fin du projet. Ne crée rien pour l'instant : chaque phase crée ses fichiers au fur et à mesure, et le rôle de chacun est détaillé en section 5.
+Voici à quoi ressemblera l'arborescence à la fin du projet. Ne crée rien pour l'instant : chaque phase crée ses fichiers au fur et à mesure, et le rôle de chacun est détaillé en section 6.
 
 ```text
 src/

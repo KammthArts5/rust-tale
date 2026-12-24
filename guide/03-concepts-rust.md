@@ -19,7 +19,7 @@
 - [3.13 Interior mutability — et pourquoi on l'évite ici](#sec-3.13)
 - [3.14 Récapitulatif : concept → fichier → exemple](#sec-3.14)
 
-Chaque fiche ci-dessous présente un concept Rust, l'illustre avec du code **du projet**, puis le relie au fichier réel de la section 6 où il vit. Les fiches se lisent indépendamment, mais elles suivent un ordre logique : posséder ([§3.1](#sec-3.1)), prêter ([§3.2](#sec-3.2)), garantir la validité ([§3.3](#sec-3.3)), structurer et modéliser ([§3.4](#sec-3.4) à [§3.6](#sec-3.6)), partager des comportements ([§3.7](#sec-3.7) à [§3.9](#sec-3.9)), organiser le code ([§3.10](#sec-3.10)), gérer les erreurs ([§3.11](#sec-3.11)) et enfin les mécanismes de confort ([§3.12](#sec-3.12), [§3.13](#sec-3.13)). Les exemples emploient déjà le vocabulaire du jeu (`Character`, `World`, `Command`, `InventoryItem`…) : tu peux suivre une fiche sans connaître le détail du projet ; sa conception est présentée en [§4](04-conception-du-jeu.md), son architecture en [§5](05-architecture.md) et ses modules en [§6](06-specifications/README.md).
+Chaque fiche ci-dessous présente un concept Rust, l'illustre avec du code **du projet**, puis le relie au fichier réel de la section 7 où il vit. Les fiches se lisent indépendamment, mais elles suivent un ordre logique : posséder ([§3.1](#sec-3.1)), prêter ([§3.2](#sec-3.2)), garantir la validité ([§3.3](#sec-3.3)), structurer et modéliser ([§3.4](#sec-3.4) à [§3.6](#sec-3.6)), partager des comportements ([§3.7](#sec-3.7) à [§3.9](#sec-3.9)), organiser le code ([§3.10](#sec-3.10)), gérer les erreurs ([§3.11](#sec-3.11)) et enfin les mécanismes de confort ([§3.12](#sec-3.12), [§3.13](#sec-3.13)). Les exemples emploient déjà le vocabulaire du jeu (`Character`, `World`, `Command`, `InventoryItem`…) : tu peux suivre une fiche sans connaître le détail du projet ; sa conception est présentée en [§5](05-conception-du-jeu.md), son architecture en [§6](06-architecture.md) et ses modules en [§7](07-specifications/README.md). Une fois les fiches parcourues, les exemples autonomes du [§4](04-exemples-pedagogiques.md) reprennent chaque notion de façon exécutable (`cargo run --example …`).
 
 > **À consulter** : si un terme technique échappe, le glossaire ([§13](13-glossaire.md)) le définit ; la table [§14](14-correspondance-rust-book.md) relie chaque fiche au chapitre du Rust Book, la FAQ ([§15](15-faq.md)) répond aux questions fréquentes et le [§16](16-auto-evaluation.md) te permet de t'auto-évaluer.
 
@@ -62,7 +62,7 @@ Concrètement, `let b = a;` **déplace** un type `Clone` non-`Copy` (comme `Stri
 
 **Dans le jeu.** Cette règle structure tout :
 - l'inventaire **possède** ses objets (ils vivent dans un `Vec<InventoryItem>`, et meurent avec lui) ;
-- retirer un objet du sac (`Inventory::remove`) le **déplace** vers l'appelant : le sac ne peut plus s'en servir — c'est ainsi que `Player::use_item` sort une potion de l'inventaire avant de la consommer ([§6.7](06-specifications/06.07-game-entity.md)) ;
+- retirer un objet du sac (`Inventory::remove`) le **déplace** vers l'appelant : le sac ne peut plus s'en servir — c'est ainsi que `Player::use_item` sort une potion de l'inventaire avant de la consommer ([§7.7](07-specifications/07.07-game-entity.md)) ;
 - `Player` possède `Character` et `Inventory`, et `Enemy` possède son propre `Character` : chaque donnée a exactement un responsable.
 
 **Pièges.**
@@ -88,7 +88,7 @@ consume(potion);
 consume(potion2);
 ```
 
-> Précision sur l'exemple : `consume` prend la valeur par move ; dans le vrai jeu, `Consumable::consume` prend `self: Box<Self>` (voir [§3.9](#sec-3.9)), et `Potion` dérive `Clone` (voir [§6.6](06-specifications/06.06-items.md)). Cloner avant de consommer crée donc bien deux exemplaires indépendants.
+> Précision sur l'exemple : `consume` prend la valeur par move ; dans le vrai jeu, `Consumable::consume` prend `self: Box<Self>` (voir [§3.9](#sec-3.9)), et `Potion` dérive `Clone` (voir [§7.6](07-specifications/07.06-items.md)). Cloner avant de consommer crée donc bien deux exemplaires indépendants.
 
 > **RUST BOOK** : ch. 4.1 (What is Ownership?).
 >
@@ -133,9 +133,9 @@ fn main() {
 }
 ```
 
-> *Extrait pédagogique* : `describe` et `lose_hp` n'existent pas tels quels dans le code final — la lecture et la mutation des PV passent par le trait `Entity` (`current_hp`, `take_damage`, `heal`, [§6.2](06-specifications/06.02-traits-entity.md)). Les signatures et le mécanisme d'emprunt, eux, sont exacts.
+> *Extrait pédagogique* : `describe` et `lose_hp` n'existent pas tels quels dans le code final — la lecture et la mutation des PV passent par le trait `Entity` (`current_hp`, `take_damage`, `heal`, [§7.2](07-specifications/07.02-traits-entity.md)). Les signatures et le mécanisme d'emprunt, eux, sont exacts.
 
-**Le cas délicat : emprunts disjoints.** Dans le jeu, équiper un objet pose un problème de structure : l'inventaire vit **dans** le joueur, mais `Inventory::equip` a besoin d'informations sur le propriétaire (le nom, pour les messages des hooks, cf. [§6.4](06-specifications/06.04-traits-item.md)). Si les hooks recevaient tout le joueur, l'appel échouerait :
+**Le cas délicat : emprunts disjoints.** Dans le jeu, équiper un objet pose un problème de structure : l'inventaire vit **dans** le joueur, mais `Inventory::equip` a besoin d'informations sur le propriétaire (le nom, pour les messages des hooks, cf. [§7.4](07-specifications/07.04-traits-item.md)). Si les hooks recevaient tout le joueur, l'appel échouerait :
 
 ```rust
 // ❌ (version hypothétique) si `Inventory::equip` prenait `&mut Player`
@@ -154,7 +154,7 @@ impl Player {
 }
 ```
 
-Le compilateur sait que `character` et `inventory` sont **deux champs différents** : il autorise `&character.name` (lecture) et `&mut inventory` (écriture) en même temps. Quant aux hooks, ils ne reçoivent que le nom et retournent leur message en valeur : c'est la décision détaillée en [§6.4](06-specifications/06.04-traits-item.md).
+Le compilateur sait que `character` et `inventory` sont **deux champs différents** : il autorise `&character.name` (lecture) et `&mut inventory` (écriture) en même temps. Quant aux hooks, ils ne reçoivent que le nom et retournent leur message en valeur : c'est la décision détaillée en [§7.4](07-specifications/07.04-traits-item.md).
 
 **Dans le jeu.** Deux exemples d'emprunts qui vivent bien ensemble :
 - pendant un combat, les ennemis vivent dans un `Vec<Enemy>` séparé et le joueur est passé comme `&mut Player` aux actions : deux valeurs distinctes, donc aucun conflit ;
@@ -289,13 +289,13 @@ pub struct Character {
     pub speed: u32,
 }
 
-// NOTE: extrait pédagogique — dans le code final (§6.7), `Character` ne
+// NOTE: extrait pédagogique — dans le code final (§7.7), `Character` ne
 // garde que ses données et `new` ; `heal` et `take_damage` sont fournis
-// par le trait `Entity` (§6.2). Les deux méthodes ci-dessous n'existent
+// par le trait `Entity` (§7.2). Les deux méthodes ci-dessous n'existent
 // pas dans le jeu : elles illustrent `&self` et `&mut self`.
 impl Character {
     /// Fonction associée (pas de `self`) : le « constructeur » idiomatique.
-    /// `max_hp` vient des stats de classe (cf. §4.2) ; les PV courants
+    /// `max_hp` vient des stats de classe (cf. §5.2) ; les PV courants
     /// commencent au maximum.
     pub fn new(name: impl Into<String>, max_hp: u32, attack: u32, defense: u32, speed: u32) -> Self {
         Self {
@@ -337,7 +337,7 @@ pub struct LocationId(pub u32);  // tuple : un champ anonyme — le « newtype �
 pub struct World;                // unit : aucun champ — marqueur de type (examples/05_lifetimes.rs)
 ```
 
-La forme tuple est la façon idiomatique de créer un **identifiant typé** : `LocationId(1)` et un simple `u32` ne sont pas interchangeables, ce qui empêche de passer un identifiant de PNJ là où un identifiant de lieu est attendu — c'est exactement le mécanisme qu'utilisent les quêtes ([§6.10](06-specifications/06.10-game-quest.md)). Enfin, chaque champ porte sa propre visibilité, indépendamment du `pub` de la struct : dans le projet, `Player` expose ses champs en `pub` par simplicité ([§6.7](06-specifications/06.07-game-entity.md)), tandis que `Inventory` garde `items` et `equipped` privés et ne passe que par ses méthodes ([§6.8](06-specifications/06.08-game-inventory.md)) — l'encapsulation du [§3.10](#sec-3.10) appliquée aux données.
+La forme tuple est la façon idiomatique de créer un **identifiant typé** : `LocationId(1)` et un simple `u32` ne sont pas interchangeables, ce qui empêche de passer un identifiant de PNJ là où un identifiant de lieu est attendu — c'est exactement le mécanisme qu'utilisent les quêtes ([§7.10](07-specifications/07.10-game-quest.md)). Enfin, chaque champ porte sa propre visibilité, indépendamment du `pub` de la struct : dans le projet, `Player` expose ses champs en `pub` par simplicité ([§7.7](07-specifications/07.07-game-entity.md)), tandis que `Inventory` garde `items` et `equipped` privés et ne passe que par ses méthodes ([§7.8](07-specifications/07.08-game-inventory.md)) — l'encapsulation du [§3.10](#sec-3.10) appliquée aux données.
 
 **Dans le jeu.** `Character` est **partagé par composition** entre `Player` et `Enemy` — c'est le cœur de la leçon « composition plutôt qu'héritage ». `Npc` n'a pas de PV : il ne contient que son identité et ses dialogues.
 
@@ -349,7 +349,7 @@ La forme tuple est la façon idiomatique de créer un **identifiant typé** : `L
 
 **Définition.** Un `enum` est une valeur qui est **exactement l'une** de plusieurs variantes, chaque variante pouvant porter des données — on parle de « type somme » ou d'« union discriminée ». C'est l'outil de prédilection de Rust pour modéliser un domaine.
 
-Les dérivations `serde::Serialize` et `serde::Deserialize` que tu croises ci-dessous sont expliquées en [§3.12](#sec-3.12) et [§4.9](04-conception-du-jeu.md#sec-4.9).
+Les dérivations `serde::Serialize` et `serde::Deserialize` que tu croises ci-dessous sont expliquées en [§3.12](#sec-3.12) et [§5.9](05-conception-du-jeu.md#sec-5.9).
 
 ```rust
 /// Classe du joueur : détermine les statistiques de départ et la progression.
@@ -411,7 +411,7 @@ match find_item(&player.inventory, "Potion de soin") {
 
 `Result<T, E>` est aussi un enum : `Ok(T)` ou `Err(E)`. C'est pourquoi le `?` fonctionne partout (détail en [§3.11](#sec-3.11)).
 
-Comme une struct, un enum peut avoir un bloc `impl` : le projet y implémente le trait `FromStr` pour `Direction` et `EquipmentSlot` ([§6.14](06-specifications/06.14-systems-input.md)), ce qui permet de convertir une saisie utilisateur en valeur de l'enum.
+Comme une struct, un enum peut avoir un bloc `impl` : le projet y implémente le trait `FromStr` pour `Direction` et `EquipmentSlot` ([§7.14](07-specifications/07.14-systems-input.md)), ce qui permet de convertir une saisie utilisateur en valeur de l'enum.
 
 > **RUST BOOK** : ch. 6 (Enums and Pattern Matching).
 >
@@ -524,7 +524,7 @@ pub trait Combatant: Entity {
 }
 ```
 
-> *Extrait simplifié* : le trait `Entity` complet ajoute une troisième méthode par défaut, `heal`, montrée en [§6.2](06-specifications/06.02-traits-entity.md) ; le principe reste le même.
+> *Extrait simplifié* : le trait `Entity` complet ajoute une troisième méthode par défaut, `heal`, montrée en [§7.2](07-specifications/07.02-traits-entity.md) ; le principe reste le même.
 
 **Points clés.**
 - Un type peut implémenter **plusieurs traits** : pas de hiérarchie unique à respecter.
@@ -564,7 +564,7 @@ use rand::Rng;
 /// Source de hasard typée : le générateur est un paramètre de type.
 /// CONCEPT: `R: Rng` = trait bound. La struct est générique sur la source
 /// d'aléa → testable avec un générateur seedé, sans variable globale.
-/// (extrait de `systems/dice.rs`, définition complète en §6.13)
+/// (extrait de `systems/dice.rs`, définition complète en §7.13)
 pub struct Dice<R: Rng> {
     rng: R,
 }
@@ -583,7 +583,7 @@ impl<R: Rng> Dice<R> {
 
 impl Game {
     /// Boucle testable : entrée et sortie injectées en paramètres
-    /// génériques (définition complète en §6.12).
+    /// génériques (définition complète en §7.12).
     pub fn run_with(&mut self, reader: impl BufRead, output: impl Write) -> Result<()> {
         // ...
     }
@@ -609,9 +609,9 @@ fn identity<T>(x: T) -> T { x }
 ```
 
 **Dans le jeu.** Trois usages concrets :
-- `Dice<R: Rng>` ([§6.13](06-specifications/06.13-systems-dice.md)) : les dés acceptent n'importe quel générateur, donc un générateur seedé pour des tests reproductibles ;
-- `Combat::new<R: Rng>` ([§6.9](06-specifications/06.09-game-combat.md)) et `Game::run_with(&mut self, reader: impl BufRead, output: impl Write)` ([§6.12](06-specifications/06.12-game-mod.md)) : combat et boucle de jeu tournent sans terminal réel, avec une entrée, une sortie et un hasard injectés ;
-- `Character::new(name: impl Into<String>, …)` ([§6.7](06-specifications/06.07-game-entity.md)) : les appels passent aussi bien une chaîne littérale qu'un `String`.
+- `Dice<R: Rng>` ([§7.13](07-specifications/07.13-systems-dice.md)) : les dés acceptent n'importe quel générateur, donc un générateur seedé pour des tests reproductibles ;
+- `Combat::new<R: Rng>` ([§7.9](07-specifications/07.09-game-combat.md)) et `Game::run_with(&mut self, reader: impl BufRead, output: impl Write)` ([§7.12](07-specifications/07.12-game-mod.md)) : combat et boucle de jeu tournent sans terminal réel, avec une entrée, une sortie et un hasard injectés ;
+- `Character::new(name: impl Into<String>, …)` ([§7.7](07-specifications/07.07-game-entity.md)) : les appels passent aussi bien une chaîne littérale qu'un `String`.
 
 > **RUST BOOK** : ch. 10.1 (Generic Data Types).
 
@@ -622,7 +622,7 @@ Il reste un cas que les génériques ne couvrent pas : celui où tu ne connais p
 **Définition.** `dyn Trait` désigne « un type quelconque qui implémente `Trait` », dont la taille n'est pas connue à la compilation. On l'utilise donc toujours derrière un pointeur : `&dyn Trait`, `Box<dyn Trait>`, `Rc<dyn Trait>` ou `Arc<dyn Trait>`.
 
 ```rust
-// Extraits réels de `game/inventory.rs` (définitions complètes en §6.6 et §6.8).
+// Extraits réels de `game/inventory.rs` (définitions complètes en §7.6 et §7.8).
 
 /// Les emplacements d'équipement contiennent N'IMPORTE QUEL équipement :
 /// une arme, une armure, une amulette… types différents, même collection.
@@ -635,7 +635,7 @@ pub struct Inventory {
 
 /// Le sac mélange équipements, consommables et objets de quête : c'est
 /// l'enum de trait objects du projet (les alias `BoxedEquippable` et
-/// `BoxedConsumable` sont définis en §6.5).
+/// `BoxedConsumable` sont définis en §7.5).
 pub enum InventoryItem {
     Equippable(BoxedEquippable),
     Consumable(BoxedConsumable),
@@ -767,7 +767,7 @@ Tu as déjà croisé `Result` en [§3.5](#sec-3.5) ; voici comment le projet l'u
 **Définition.** Une opération faillible retourne `Result<T, E>` : soit `Ok(valeur)`, soit `Err(erreur)`. L'opérateur `?` propage l'erreur vers l'appelant, et `panic!` est réservé aux bugs (invariants violés), jamais aux erreurs attendues.
 
 ```rust
-// src/errors.rs — extrait ; définition canonique complète en §6.1
+// src/errors.rs — extrait ; définition canonique complète en §7.1
 use thiserror::Error;
 
 /// Erreur agrégée du jeu — convertit automatiquement les erreurs internes.
@@ -838,7 +838,7 @@ pub enum UseError {
 ```text
 UseError ──#[from]──► InventoryError ──#[from]──► GameError ──?──► retour de fonction
 SaveError ──────────────────#[from]─────────────────────► GameError
-ParseError   (hors GameError : affichée par la boucle de jeu, cf. §6.14)
+ParseError   (hors GameError : affichée par la boucle de jeu, cf. §7.14)
 ```
 
 **Propagation en cascade :**
@@ -853,7 +853,7 @@ pub fn player_equip(player: &mut Player, index: usize) -> Result<String> {
 
 **Ce que `?` fait vraiment.** `expr ?` est du sucre pour : extraire la valeur en cas de `Ok`, et **retourner immédiatement** `Err(...)` en cas d'échec, en convertissant l'erreur par `From` si besoin. D'où les deux limites déjà croisées : `?` n'applique qu'une conversion à la fois, et il n'existe que dans une fonction qui retourne un `Result`.
 
-> **Note** : `UseError`, `ParseError` et `SaveError` vivent aussi dans `errors.rs` ([§6.1](06-specifications/06.01-errors.md)). Les erreurs de saisie (`ParseError`) sont imprimées par la boucle de jeu et ne remontent pas dans `GameError`. `UseError` est convertie en `InventoryError` par `#[from]`, puis cette dernière en `GameError` ; `SaveError`, elle, devient directement une `GameError`. Garde en tête que `?` n'applique qu'une conversion à la fois.
+> **Note** : `UseError`, `ParseError` et `SaveError` vivent aussi dans `errors.rs` ([§7.1](07-specifications/07.01-errors.md)). Les erreurs de saisie (`ParseError`) sont imprimées par la boucle de jeu et ne remontent pas dans `GameError`. `UseError` est convertie en `InventoryError` par `#[from]`, puis cette dernière en `GameError` ; `SaveError`, elle, devient directement une `GameError`. Garde en tête que `?` n'applique qu'une conversion à la fois.
 
 **Quand `panic!` ?** Uniquement pour des invariants impossibles : `unreachable!`, un index hors bornes d'une constante connue, ou un test. Quant à `unwrap()` et `expect()`, ils sont acceptables dans les tests et les prototypes, mais à éliminer du code de jeu.
 
@@ -899,9 +899,9 @@ pub struct Weapon {
 | `Default` | `Type::default()` | ✅ | souvent utile pour les bonus |
 | `From` / `Into` | conversions | ❌ | à implémenter (pattern newtype) |
 
-**Avec `serde`.** `Serialize` et `Deserialize` ne sont pas des traits standard : ils viennent du crate `serde` (déclaré avec `features = ["derive"]` en [§1.3](01-mise-en-place.md#sec-1.3)). Les dériver rend un type sérialisable et désérialisable ; `serde_json` s'en sert pour le convertir vers JSON et depuis JSON. Le projet les dérive sur les DTO (`ItemBlueprint`, `SaveData`…) et les enums simples, jamais sur les trait objects : la sauvegarde stocke des données, pas du comportement (voir [§4.9](04-conception-du-jeu.md#sec-4.9)).
+**Avec `serde`.** `Serialize` et `Deserialize` ne sont pas des traits standard : ils viennent du crate `serde` (déclaré avec `features = ["derive"]` en [§1.3](01-mise-en-place.md#sec-1.3)). Les dériver rend un type sérialisable et désérialisable ; `serde_json` s'en sert pour le convertir vers JSON et depuis JSON. Le projet les dérive sur les DTO (`ItemBlueprint`, `SaveData`…) et les enums simples, jamais sur les trait objects : la sauvegarde stocke des données, pas du comportement (voir [§5.9](05-conception-du-jeu.md#sec-5.9)).
 
-**Collections usuelles.** `Vec<T>` est une séquence ordonnée ; `HashMap<K, V>` associe une clé à une valeur sans ordre garanti ; `BTreeMap<K, V>` fait de même en maintenant les clés triées. `HashMap` exige `K: Hash + Eq`, `BTreeMap` exige `K: Ord`. Le projet utilise `HashMap` pour les lieux et les PNJ (accès par clé, l'ordre importe peu), et `BTreeMap` pour l'équipement, afin que sa sauvegarde, les tests et son affichage restent déterministes (voir [§6.8](06-specifications/06.08-game-inventory.md) et [§6.11](06-specifications/06.11-game-world.md)).
+**Collections usuelles.** `Vec<T>` est une séquence ordonnée ; `HashMap<K, V>` associe une clé à une valeur sans ordre garanti ; `BTreeMap<K, V>` fait de même en maintenant les clés triées. `HashMap` exige `K: Hash + Eq`, `BTreeMap` exige `K: Ord`. Le projet utilise `HashMap` pour les lieux et les PNJ (accès par clé, l'ordre importe peu), et `BTreeMap` pour l'équipement, afin que sa sauvegarde, les tests et son affichage restent déterministes (voir [§7.8](07-specifications/07.08-game-inventory.md) et [§7.11](07-specifications/07.11-game-world.md)).
 
 **Exemple de surcharge d'opérateur utile — `StatBonus` s'additionne :**
 
@@ -997,4 +997,4 @@ Pour te repérer dans le code du projet, ce tableau relie chaque concept à ses 
 
 ---
 
-[← §2. Rust et la POO](02-rust-et-la-poo.md) · [§4. Conception du jeu →](04-conception-du-jeu.md)
+[← §2. Rust et la POO](02-rust-et-la-poo.md) · [§4. Exemples pédagogiques →](04-exemples-pedagogiques.md)

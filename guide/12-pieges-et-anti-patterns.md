@@ -44,7 +44,7 @@ Le compilateur vérifie l'exhaustivité ; les fautes de frappe disparaissent.
 
 ## <a id="sec-12.4"></a>12.4 Abstractions prématurées
 
-Ne crée pas de trait avant d'avoir **deux implémentations réelles** : un trait à une seule implémentation ajoute de l'indirection sans bénéfice. Exceptions admises : les contrats de test (mocking), et le trait public destiné à recevoir des implémentations derrière un trait object — c'est le cas de `Consumable`, qui n'a qu'une implémentation concrète (`Potion`) mais sert de contrat ouvert pour tout futur consommable ([§3.9](03-concepts-rust.md#sec-3.9), [§6.4](06-specifications/06.04-traits-item.md)).
+Ne crée pas de trait avant d'avoir **deux implémentations réelles** : un trait à une seule implémentation ajoute de l'indirection sans bénéfice. Exceptions admises : les contrats de test (mocking), et le trait public destiné à recevoir des implémentations derrière un trait object — c'est le cas de `Consumable`, qui n'a qu'une implémentation concrète (`Potion`) mais sert de contrat ouvert pour tout futur consommable ([§3.9](03-concepts-rust.md#sec-3.9), [§7.4](07-specifications/07.04-traits-item.md)).
 
 ## <a id="sec-12.5"></a>12.5 `unwrap()` dans le code de jeu
 

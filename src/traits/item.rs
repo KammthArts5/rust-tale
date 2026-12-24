@@ -3,7 +3,7 @@
 //! // CONCEPT: plusieurs traits fins (`Item`, `Consumable`, `Equippable`)
 //! composent les capacités d'un objet sans hiérarchie d'héritage.
 //! // WHY: `ItemBlueprint` est le seul format sérialisable ; les trait objects
-//! ne le sont pas (cf. §4.9).
+//! ne le sont pas (cf. §5.9).
 //! // ALTERNATIVE: `enum` géant avec tous les champs d'objets ; plus simple
 //! au début, mais mélange les responsabilités et les comportements.
 //! // WARNING: `on_equip`/`on_unequip` ne doivent jamais imprimer sur stdout :
@@ -24,7 +24,7 @@ pub trait Item {
     /// Description textuelle de l'objet.
     fn description(&self) -> String;
 
-    /// Convertit l'objet en données sérialisables (cf. §4.9).
+    /// Convertit l'objet en données sérialisables (cf. §5.9).
     fn blueprint(&self) -> ItemBlueprint;
 }
 
