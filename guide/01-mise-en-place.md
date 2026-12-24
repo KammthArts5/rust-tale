@@ -99,7 +99,8 @@ examples/
 ├── 05_lifetimes.rs
 └── 06_errors.rs
 tests/
-└── game_flow.rs
+├── game_flow.rs
+└── guide_links.rs
 ```
 
 ## 1.5 Vérification de départ

@@ -142,6 +142,8 @@ fn full_scenario_look_inventory_quit() {
 
 > **Prérequis d'architecture** : ce test importe `rust_tale::…`, donc il dépend de `src/lib.rs` créé en Phase 0 (AD-10). `tests/game_flow.rs` est livré en Phase 4 ([§8](08-plan-implementation.md)). Aucun accès OS n'est nécessaire : l'I/O est injectée via `Cursor` et le RNG est seedé.
 
+Le dépôt contient un second test d'intégration, [`tests/guide_links.rs`](../tests/guide_links.rs) : il ne teste pas le jeu, mais vérifie que les liens relatifs, les ancres `sec-x.y` et les renvois `§X.Y` du guide restent valides à chaque `cargo test`.
+
 ## 9.5 Doc tests
 
 Tout exemple dans une doc comment `///` est compilé et exécuté par `cargo test` :

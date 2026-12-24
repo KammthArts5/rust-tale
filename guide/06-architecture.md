@@ -4,7 +4,7 @@
 
 Cette section montre où vit chaque chose : l'arborescence des fichiers, les dépendances entre modules, le rôle de chaque fichier, et les dix décisions d'architecture qui tiennent le projet debout.
 
-## 6.1 Arborescence
+## <a id="sec-6.1"></a>6.1 Arborescence
 
 À la fin du projet, tes fichiers sont organisés ainsi :
 
@@ -28,7 +28,8 @@ rust-tale/
 │   ├── 05_lifetimes.rs
 │   └── 06_errors.rs
 ├── tests/
-│   └── game_flow.rs             ← test d'intégration bout en bout
+│   ├── game_flow.rs             ← test d'intégration bout en bout
+│   └── guide_links.rs           ← cohérence des liens et renvois du guide
 └── src/
     ├── lib.rs                   ← racine de la bibliothèque (modules publics)
     ├── main.rs                  ← point d'entrée mince (utilise `rust_tale::…`)
@@ -96,7 +97,7 @@ Voici qui dépend de qui, vu de haut :
 
 ---
 
-## 6.3 Rôle de chaque fichier
+## <a id="sec-6.3"></a>6.3 Rôle de chaque fichier
 
 Ce tableau est ta carte de navigation dans le code : pour chaque fichier, son rôle et les concepts qu'il illustre.
 
@@ -129,6 +130,7 @@ Ce tableau est ta carte de navigation dans le code : pour chaque fichier, son r�
 | `systems/save.rs` | Sauvegarde JSON | serde, DTO, conversions |
 | `examples/*.rs` | Démos isolées | chaque concept, sans le bruit du jeu |
 | `tests/game_flow.rs` | Test bout en bout | I/O injectée, assertions |
+| `tests/guide_links.rs` | Cohérence du guide : liens, ancres et renvois | lecture de fichiers, test sans dépendance |
 
 ## <a id="sec-6.4"></a>6.4 Décisions d'architecture (ADR condensés)
 
@@ -137,7 +139,7 @@ Un ADR (Architecture Decision Record) consigne une décision technique, sa justi
 | # | Décision | Justification | Alternative rejetée |
 |---|----------|---------------|---------------------|
 | AD-1 | **Composition** (`Player { character, … }`) | pas d'héritage en Rust ; délégation explicite | trait `Character` + downcast |
-| AD-2 | Quêtes par **IDs**, pas de `&Location` | pas de lifetimes envahissantes ; sérialisation simple | `Quest<'world>` (montré en exemple) |
+| AD-2 | Quêtes par **IDs**, pas de `&Location` | pas de lifetimes envahissantes ; sérialisation simple | `Quest<'world>` (montré dans [`examples/05_lifetimes.rs`](../examples/05_lifetimes.rs)) |
 | AD-3 | `InventoryItem` = **enum de trait objects** | dispatch clair, pas de downcast unsafe | `Box<dyn Item>` + `Any` |
 | AD-4 | Combat : `&mut Player` passé par action | emprunts disjoints, zéro `RefCell` | `Rc<RefCell<Player>>` |
 | AD-5 | I/O **générique** (`impl BufRead/Write`) | tests sans stdin/stdout | traits `IoDevice` maison |

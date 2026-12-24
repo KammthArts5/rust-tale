@@ -4,7 +4,20 @@
 
 Cette section définit les règles du jeu lui-même : ce que le joueur peut faire, ce qu'il rencontre, et comment la partie se sauvegarde. Chaque règle correspond à du code réel ; les renvois pointent vers les spécifications détaillées de la section 7.
 
-## 5.1 Boucle de gameplay
+**Sommaire du chapitre**
+
+- [5.1 Boucle de gameplay](#sec-5.1)
+- [5.2 Classes et statistiques](#sec-5.2)
+- [5.3 Progression](#sec-5.3)
+- [5.4 Combat](#sec-5.4)
+- [5.5 Objets et équipement](#sec-5.5)
+- [5.6 Monde et exploration](#sec-5.6)
+- [5.7 Quêtes](#sec-5.7)
+- [5.8 Ennemis et PNJ](#sec-5.8)
+- [5.9 Sauvegarde](#sec-5.9)
+- [5.10 Périmètre MVP vs extensions](#sec-5.10)
+
+## <a id="sec-5.1"></a>5.1 Boucle de gameplay
 
 Voici le cycle que vit le joueur, du lancement à la fin de partie :
 
@@ -110,7 +123,7 @@ La spéciale cible le **premier ennemi vivant** (plus petit index de `Combat::en
 
 **Note d'architecture** : le combat n'emprunte jamais le joueur en même temps que les ennemis. `Combat` possède le `Vec<Enemy>`, et reçoit à chaque action un `&mut Player` et un `&mut Dice<R>`. Aucun `RefCell` n'est nécessaire (voir [§3.13](03-concepts-rust.md#sec-3.13)).
 
-## 5.5 Objets et équipement
+## <a id="sec-5.5"></a>5.5 Objets et équipement
 
 | Objet | Catégorie | Effet | Où le trouver |
 |-------|-----------|-------|---------------|
@@ -167,7 +180,7 @@ Le Donjon fait exception : aucune rencontre aléatoire (`encounter_chance = 0`, 
 
 ---
 
-## 5.7 Quêtes
+## <a id="sec-5.7"></a>5.7 Quêtes
 
 **Quête principale — « La Lame de l'Aube »** (`QuestId(1)`)
 
@@ -385,7 +398,7 @@ Pour finir, une frontière claire : ce que le MVP couvre, et ce que tu pourrais 
 - combat tour par tour complet (attaque, spéciale, objet, fuite) ;
 - sauvegarde/chargement JSON ;
 - tests unitaires + intégration ;
-- 6 exemples pédagogiques.
+- 6 exemples pédagogiques ([§4](04-exemples-pedagogiques.md)).
 
 **Extensions possibles (après le MVP) :**
 - Boutique du marchand (or, achat/vente) ;

@@ -79,7 +79,8 @@ src/
 ├── game/               # Game (boucle), entity, inventory, combat, quest, world
 └── systems/            # dice (RNG injecté), input (parsing), save (JSON)
 tests/
-└── game_flow.rs        # scénarios d'intégration avec I/O injectée (Cursor)
+├── game_flow.rs        # scénarios d'intégration avec I/O injectée (Cursor)
+└── guide_links.rs      # cohérence des liens, ancres et renvois du guide
 examples/
 └── 01_ownership.rs … 06_errors.rs  # démonstrations pédagogiques autonomes
 ```

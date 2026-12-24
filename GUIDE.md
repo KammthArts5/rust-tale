@@ -38,8 +38,26 @@ Le guide est découpé en **un fichier par chapitre** sous [`guide/`](guide/) ; 
   - [3.13 Interior mutability — et pourquoi on l'évite ici](guide/03-concepts-rust.md#sec-3.13)
   - [3.14 Récapitulatif : concept → fichier → exemple](guide/03-concepts-rust.md#sec-3.14)
 - [§4. Exemples pédagogiques](guide/04-exemples-pedagogiques.md)
+  - [4.1 Pourquoi des exemples séparés ?](guide/04-exemples-pedagogiques.md#sec-4.1)
+  - [4.2 Contenu des exemples](guide/04-exemples-pedagogiques.md#sec-4.2)
+  - [4.3 Exemple type — `04_generics_vs_dyn.rs`](guide/04-exemples-pedagogiques.md#sec-4.3)
+  - [4.4 Les exercices disséminés dans le code](guide/04-exemples-pedagogiques.md#sec-4.4)
 - [§5. Conception du jeu](guide/05-conception-du-jeu.md)
+  - [5.1 Boucle de gameplay](guide/05-conception-du-jeu.md#sec-5.1)
+  - [5.2 Classes et statistiques](guide/05-conception-du-jeu.md#sec-5.2)
+  - [5.3 Progression](guide/05-conception-du-jeu.md#sec-5.3)
+  - [5.4 Combat](guide/05-conception-du-jeu.md#sec-5.4)
+  - [5.5 Objets et équipement](guide/05-conception-du-jeu.md#sec-5.5)
+  - [5.6 Monde et exploration](guide/05-conception-du-jeu.md#sec-5.6)
+  - [5.7 Quêtes](guide/05-conception-du-jeu.md#sec-5.7)
+  - [5.8 Ennemis et PNJ](guide/05-conception-du-jeu.md#sec-5.8)
+  - [5.9 Sauvegarde](guide/05-conception-du-jeu.md#sec-5.9)
+  - [5.10 Périmètre MVP vs extensions](guide/05-conception-du-jeu.md#sec-5.10)
 - [§6. Architecture du projet](guide/06-architecture.md)
+  - [6.1 Arborescence](guide/06-architecture.md#sec-6.1)
+  - [6.2 Graphe de dépendances (conceptuel)](guide/06-architecture.md#sec-6.2)
+  - [6.3 Rôle de chaque fichier](guide/06-architecture.md#sec-6.3)
+  - [6.4 Décisions d'architecture (ADR condensés)](guide/06-architecture.md#sec-6.4)
 - [§7. Spécifications des modules](guide/07-specifications/README.md)
   - [7.1 `errors.rs`](guide/07-specifications/07.01-errors.md)
   - [7.2 `traits/entity.rs`](guide/07-specifications/07.02-traits-entity.md)
@@ -79,7 +97,7 @@ Mais ce RPG est avant tout un **prétexte pédagogique** : il sert de support co
 **La structure du guide, et pourquoi.** Au-delà de la table des matières, voici comment les dix-huit sections s'organisent et pourquoi elles se suivent dans cet ordre.
 
 - **Poser le cadre ([§0](#sec-0) à [§2](guide/02-rust-et-la-poo.md)).** [§0](#sec-0) te donne le mode d'emploi — les six phases, deux parcours de lecture, les conventions de commentaires et les commandes Cargo utiles —, [§1](guide/01-mise-en-place.md) vérifie tes outils et fixe la structure de dossiers visée, et [§2](guide/02-rust-et-la-poo.md) déplace le regard : la POO en Rust ne passe pas par l'héritage, mais par la composition, les traits et le polymorphisme assuré par les génériques ou `dyn Trait`.
-- **Apprendre les concepts ([§3](guide/03-concepts-rust.md) et [§4](guide/04-exemples-pedagogiques.md)).** [§3](guide/03-concepts-rust.md) réunit treize fiches courtes, chacune illustrée par un extrait du projet et reliée au fichier réel où le concept vit, puis un récapitulatif ([§3.14](guide/03-concepts-rust.md#sec-3.14)) qui relie chaque concept à ses fichiers et à l'exemple qui le démontre ; [§4](guide/04-exemples-pedagogiques.md) isole les mêmes notions dans des exemples autonomes exécutables (`cargo run --example …`), dont un exemple commenté de bout en bout. Placés juste après les fiches, les exemples transforment chaque notion en pratique exécutable avant d'entrer dans la conception du jeu.
+- **Apprendre les concepts ([§3](guide/03-concepts-rust.md) et [§4](guide/04-exemples-pedagogiques.md)).** [§3](guide/03-concepts-rust.md) réunit treize fiches courtes, chacune illustrée par un extrait du projet et reliée au fichier réel où le concept vit, puis un récapitulatif ([§3.14](guide/03-concepts-rust.md#sec-3.14)) qui relie chaque concept à ses fichiers et à l'exemple qui le démontre ; [§4](guide/04-exemples-pedagogiques.md) isole les mêmes notions dans des exemples autonomes exécutables (`cargo run --example …`), dont l'exemple type est reproduit en [§4.3](guide/04-exemples-pedagogiques.md#sec-4.3).
 - **Concevoir le jeu ([§5](guide/05-conception-du-jeu.md) à [§7](guide/07-specifications/README.md)).** [§5](guide/05-conception-du-jeu.md) fixe les règles — boucle de jeu, classes, progression, combat, objets, monde, quêtes, sauvegarde — et délimite le périmètre du MVP ; [§6](guide/06-architecture.md) en tire l'architecture (arborescence, dépendances entre modules, décisions d'architecture) ; [§7](guide/07-specifications/README.md) détaille l'API publique et les choix d'implémentation module par module. C'est le cœur conceptuel du guide : les règles du jeu expliquent pourquoi le code est découpé ainsi.
 - **Construire ([§8](guide/08-plan-implementation.md) à [§10](guide/10-conventions-de-code.md)).** [§8](guide/08-plan-implementation.md) découpe la réalisation en six phases compilables et testables, avec pour chacune les fichiers, les concepts et le critère d'acceptation ; [§9](guide/09-strategie-de-tests.md) explique comment les tests sont organisés (pyramide, RNG déterministe, test d'intégration, doc tests) ; [§10](guide/10-conventions-de-code.md) fixe les conventions de nommage, de commentaire, de formatage et de documentation que clippy et rustfmt vérifient.
 - **Consulter ([§11](guide/11-erreurs-compilateur.md) à [§17](guide/17-journal-de-progression.md)).** [§11](guide/11-erreurs-compilateur.md) apprend à lire les erreurs du compilateur, [§12](guide/12-pieges-et-anti-patterns.md) recense les pièges classiques et leurs remèdes, [§13](guide/13-glossaire.md) définit le vocabulaire technique, [§14](guide/14-correspondance-rust-book.md) relie chaque chapitre du Rust Book à une fiche et à un fichier, [§15](guide/15-faq.md) répond aux questions fréquentes, [§16](guide/16-auto-evaluation.md) propose une auto-évaluation par thème et [§17](guide/17-journal-de-progression.md) un journal de progression à cocher. Ces chapitres sont faits pour être feuilletés régulièrement, pas seulement à la fin.
@@ -123,7 +141,7 @@ Tu peux lire ce guide de deux façons ; choisis celle qui te ressemble, et n'hé
 
 **Parcours A — lire le guide avant de coder (recommandé).** Lis d'abord les sections 1 à 6 : tu auras une carte mentale complète du projet, concepts et exemples compris. Ensuite, survole les sections 7 et 8. Quand tu passes à l'implémentation, garde le guide ouvert et relis les fiches de la section 3 en même temps que le fichier de code correspondant.
 
-**Parcours B — apprendre au fil du code.** Commence par la Phase 0 (mise en place : `Cargo.toml` et arborescence, [§8](guide/08-plan-implementation.md)), puis enchaîne directement sur la Phase 1 ; lis ensuite les fiches de la section 3 au fur et à mesure des concepts que tu rencontres ([§3.1](guide/03-concepts-rust.md#sec-3.1), [§3.4](guide/03-concepts-rust.md#sec-3.4), [§3.7](guide/03-concepts-rust.md#sec-3.7), [§3.11](guide/03-concepts-rust.md#sec-3.11)…). Chaque module de la section 7 indique quels concepts il illustre : tu sauras donc toujours quelle fiche ouvrir.
+**Parcours B — apprendre au fil du code.** Commence par la Phase 0 (mise en place : `Cargo.toml` et arborescence, [§8](guide/08-plan-implementation.md)), puis enchaîne directement sur la Phase 1 ; lis ensuite les fiches de la section 3 au fur et à mesure des concepts que tu rencontres ([§3.1](guide/03-concepts-rust.md#sec-3.1), [§3.4](guide/03-concepts-rust.md#sec-3.4), [§3.7](guide/03-concepts-rust.md#sec-3.7), [§3.11](guide/03-concepts-rust.md#sec-3.11)…). Chaque module de la section 7 indique quels concepts il illustre : tu sauras donc toujours quelle fiche ouvrir. À chaque phase, le tableau de bord du [§8](guide/08-plan-implementation.md) indique aussi quel exemple exécutable du [§4](guide/04-exemples-pedagogiques.md) lancer pour mettre la notion en pratique.
 
 ### <a id="sec-0.3"></a>0.3 Conventions de commentaires dans le code
 

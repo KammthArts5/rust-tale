@@ -2,7 +2,9 @@
 
 # 4. Exemples pédagogiques
 
-## 4.1 Pourquoi des exemples séparés ?
+Les fiches du [§3](03-concepts-rust.md) ont posé chaque notion sur un extrait court ; ce chapitre les fait tourner dans des programmes complets et autonomes (`cargo run --example …`). Tu peux les lire et les lancer sans connaître le détail du jeu : ils reprennent son vocabulaire, mais chacun se suffit à lui-même. Le [§5](05-conception-du-jeu.md) enchaîne ensuite avec les règles du jeu réel.
+
+## <a id="sec-4.1"></a>4.1 Pourquoi des exemples séparés ?
 
 Le jeu mélange beaucoup de concepts. Les fichiers `examples/` isolent **un** concept à la fois, exécutables indépendamment :
 
@@ -13,22 +15,24 @@ cargo run --example 04_generics_vs_dyn
 
 Chaque exemple fait 60 à 120 lignes, entièrement commentées, et se termine par un `println!` récapitulatif.
 
-## 4.2 Contenu des exemples
+## <a id="sec-4.2"></a>4.2 Contenu des exemples
 
 Chaque exemple vise un concept précis ; la colonne « À observer » dit où regarder :
 
 | Fichier | Démontre | À observer |
 |---------|----------|------------|
-| `01_ownership.rs` | move, clone, borrow, `&mut` | erreurs commentées (E0382, E0502) |
-| `02_structs_enums.rs` | structs, enums, `match`, `Option` | un mini-inventaire autonome |
-| `03_traits.rs` | trait + impl + méthodes par défaut | `Entity`/`Combatant` minimalistes |
-| `04_generics_vs_dyn.rs` | 3 versions d'une même fonction | generics, `dyn`, enum ; object safety |
-| `05_lifetimes.rs` | références retournées, `Quest<'world>` | elision, `PhantomData` |
-| `06_errors.rs` | `Result`, `?`, `thiserror`, `From` | une mini-sauvegarde qui échoue proprement |
+| [`01_ownership.rs`](../examples/01_ownership.rs) | move, clone, borrow, `&mut` | erreurs commentées (E0382, E0502) |
+| [`02_structs_enums.rs`](../examples/02_structs_enums.rs) | structs, enums, `match`, `Option` | un mini-inventaire autonome |
+| [`03_traits.rs`](../examples/03_traits.rs) | trait + impl + méthodes par défaut | `Entity`/`Combatant` minimalistes |
+| [`04_generics_vs_dyn.rs`](../examples/04_generics_vs_dyn.rs) | 3 versions d'une même fonction | generics, `dyn`, enum ; object safety |
+| [`05_lifetimes.rs`](../examples/05_lifetimes.rs) | références retournées, `Quest<'world>` | elision, `PhantomData` |
+| [`06_errors.rs`](../examples/06_errors.rs) | `Result`, `?`, `thiserror`, `From` | une mini-sauvegarde qui échoue proprement |
+
+Le tableau de bord du [§8](08-plan-implementation.md) indique à quelle phase lancer chaque exemple.
 
 > **À consulter** : les codes d'erreur commentés dans les exemples (`E0382`, `E0502`, `E0038`) sont détaillés au [§11](11-erreurs-compilateur.md), et la table [§14](14-correspondance-rust-book.md) relie chaque exemple au chapitre du Rust Book correspondant.
 
-## 4.3 Exemple type — `04_generics_vs_dyn.rs`
+## <a id="sec-4.3"></a>4.3 Exemple type — `04_generics_vs_dyn.rs`
 
 ```rust
 //! Exemple pédagogique : generics, trait objects (`dyn`) et enums.
@@ -135,9 +139,9 @@ fn main() {
 }
 ```
 
-> **EXERCICE** : ajouter une méthode générique `fn compare<T>(&self, other: &T)` au trait, constater l'erreur E0038 (voir [§11](11-erreurs-compilateur.md)), puis corriger avec `&dyn Fighter` ou `where Self: Sized`.
-
 ## <a id="sec-4.4"></a>4.4 Les exercices disséminés dans le code
+
+> **Tu peux sauter cette sous-section en première lecture** : le tableau ci-dessous est un index de référence, à consulter quand tu travailleras le code avec le plan.
 
 Au-delà des exemples, **tout le code du jeu contient des exercices** : chaque `// EXERCICE:` est annoté juste à l'endroit du fichier où il se réalise. Le tableau ci-dessous les rassemble ; pour les aborder dans l'ordre du projet, suis les blocs « À toi de jouer » du plan ([§8](08-plan-implementation.md)). Difficulté indiquée par le nombre d'étoiles.
 
