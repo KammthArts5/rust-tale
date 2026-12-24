@@ -110,7 +110,7 @@ Parce que `World` n'itère jamais sur ses tables pour produire un affichage : il
 
 ### Pourquoi des DTO (`SaveData`, `ItemBlueprint`) plutôt que sérialiser directement les traits objects ?
 
-Parce que `serde` ne sait pas sérialiser `Box<dyn Equippable>` : il n'existe pas de type concret à écrire, et le trait n'est pas `Serialize`. Les DTO sont des enums plats et versionnés, faciles à relire et à valider ; `Inventory::restore` et `ItemBlueprint::to_item` reconstruisent ensuite les objets ([§5.9](05-conception-du-jeu.md#sec-5.9), [§7.15](07-specifications/07.15-systems-save.md)).
+Parce que `serde` ne sait pas sérialiser `Box<dyn Equippable>` : il n'existe pas de type concret à écrire, et le trait n'est pas `Serialize`. Les DTO sont des enums plats et versionnés, faciles à relire et à valider ; `Inventory::restore` et `ItemBlueprint::instantiate` reconstruisent ensuite les objets ([§5.9](05-conception-du-jeu.md#sec-5.9), [§7.15](07-specifications/07.15-systems-save.md)).
 
 ### Que sauvegarde-t-on exactement, et que recalcule-t-on ?
 
@@ -166,7 +166,7 @@ Dans cet ordre : ajoute la variante à `Command`, gère-la dans `parse`, complè
 
 ### Comment ajouter un objet ?
 
-Crée un type dans `items/` qui implémente `Item` (et `Equippable` ou `Consumable` selon son usage), ajoute sa variante à `ItemBlueprint`, gère la conversion dans `to_item` et `blueprint`, puis ajoute-le au butin ou au PNJ qui l'offre et teste le round-trip de sauvegarde. Voir [§7.4](07-specifications/07.04-traits-item.md) et [§7.6](07-specifications/07.06-items.md).
+Crée un type dans `items/` qui implémente `Item` (et `Equippable` ou `Consumable` selon son usage), ajoute sa variante à `ItemBlueprint`, gère la conversion dans `ItemBlueprint::instantiate` et `Item::blueprint`, puis ajoute-le au butin ou au PNJ qui l'offre et teste le round-trip de sauvegarde. Voir [§7.4](07-specifications/07.04-traits-item.md) et [§7.6](07-specifications/07.06-items.md).
 
 ### Comment ajouter une quête ou un lieu ?
 

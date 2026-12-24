@@ -33,7 +33,7 @@ Voir [§3.1](03-concepts-rust.md#sec-3.1), la question « Quand `clone()` est-il
 
 | Besoin apparent | Remède utilisé ici | Où le voir |
 |-----------------|--------------------|------------|
-| Le joueur doit lire ses stats **et** muter son sac | Découpage de champs (`let Player { character, inventory, .. } = self`) | `Player::equip_item` ([§7.7](07-specifications/07.07-game-entity.md)) |
+| Le joueur doit prêter son nom à l'inventaire **et** muter son sac | Découpage de champs (`let Player { character, inventory, .. } = self`) | `Player::equip_item` ([§7.7](07-specifications/07.07-game-entity.md)) |
 | Combat et inventaire accèdent au même joueur | Passer explicite `&mut Player` par action, sans stocker de référence croisée | `Combat::play_round`, `Game::handle` |
 | Une quête doit référencer un lieu ou un PNJ | Stocker un identifiant (`LocationId`, `NpcId`) plutôt qu'un `Rc<Location>` | [§7.10](07-specifications/07.10-game-quest.md) |
 | Deux emprunts mutables sur une slice | `split_at_mut` ou `get_disjoint_mut` (Rust 1.86) | [§11.2](11-erreurs-compilateur.md#sec-11.2) |

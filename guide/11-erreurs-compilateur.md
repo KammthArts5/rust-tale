@@ -437,15 +437,15 @@ Quand le borrow checker refuse, suis ces cinq étapes :
 4. Si un `&mut` et un `&` coexistent, sépare en deux phases : lire d'abord, écrire ensuite.
 5. En dernier recours, possède la donnée (`clone`, `to_owned`) — en comprenant le coût.
 
-**Exemple tiré du projet : `Player::equip_item`.** Le code doit passer le nom du joueur à `Inventory::equip` tout en mutant l'inventaire. Écrire naïvement :
+**Exemple tiré du projet : `Player::equip_item`.** Le code doit passer le nom du joueur à `Inventory::equip` tout en mutant l'inventaire. Le conflit apparaît si le travail passe par une **méthode du joueur lui-même** : le récepteur `&mut *self` emprunte alors tout le joueur, pendant que l'argument n'emprunte qu'un de ses champs :
 
 ```rust
-// ❌ conflit : `self` est emprunté mutablement par l'inventaire
-// et emprunté partagé pour le nom
-let message = self.inventory.equip(index, &self.character.name)?;
+// ❌ conflit : le récepteur `&mut *self` de la méthode couvre tout le joueur,
+// et l'argument emprunte `self.character.name` en même temps
+let message = self.equip_via_inventaire(index, &self.character.name)?;
 ```
 
-provoque une erreur d'emprunt (le compilateur voit `self.inventory` emprunté `&mut` et `self.character.name` emprunté `&` en même temps). Le remède architectural est le **découpage de champs** :
+En revanche, deux emprunts de **champs distincts** de `self` sont acceptés, même dans une seule expression : le compilateur raisonne sur des chemins (`(*self).inventory` contre `(*self).character.name`) et les juge disjoints. C'est ce que le code réel rend explicite par un **découpage de champs** :
 
 ```rust
 let message = {
@@ -454,7 +454,7 @@ let message = {
 };
 ```
 
-Le borrow checker sait que `character` et `inventory` sont deux champs distincts de `self` : les deux emprunts deviennent disjoints. C'est le même principe que `split_at_mut` sur une slice, ou `get_disjoint_mut` sur un tableau (Rust 1.86) quand les indices sont dynamiques. Voir [§3.2](03-concepts-rust.md#sec-3.2), [§7.7](07-specifications/07.07-game-entity.md) et le remède général en [§12.6](12-pieges-et-anti-patterns.md#sec-12.6).
+Le découpage sépare `character` et `inventory` en deux emprunts indépendants : l'équivalent de `split_at_mut` pour une structure, qui reste correct quand plusieurs champs sont empruntés simultanément sur plusieurs instructions. C'est le même principe que `split_at_mut` sur une slice, ou `get_disjoint_mut` sur un tableau (Rust 1.86) quand les indices sont dynamiques. Voir [§3.2](03-concepts-rust.md#sec-3.2), [§7.7](07-specifications/07.07-game-entity.md) et le remède général en [§12.6](12-pieges-et-anti-patterns.md#sec-12.6).
 
 **Quand l'erreur persiste**, réduis le problème à un exemple minimal : copie les types et la fonction fautive dans un petit fichier ou un test, enlève tout ce qui n'est pas nécessaire. Neuf fois sur dix, le conflit devient évident une fois le décor retiré — et tu obtiens une question précise à poser (sur le forum, à un collègue ou à ton propre raisonnement) plutôt qu'un « ça ne compile pas ».
 

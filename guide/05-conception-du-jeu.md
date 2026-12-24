@@ -45,7 +45,7 @@ Voici le cycle que vit le joueur, du lancement à la fin de partie :
 └────────────────────────────────────────────────────────────┘
 ```
 
-> Deux précisions sur ce schéma : les `GameEvent` ne circulent pas dans un « bus » asynchrone — c'est une simple valeur d'enum que `Game` passe à `QuestLog::notify`, qui met à jour les quêtes et retourne les messages à afficher ([§7.10](07-specifications/07.10-game-quest.md)) ; et la boucle ne s'arrête qu'à la défaite ou à la fin de la quête principale, alors qu'après une victoire ou une fuite elle reprend à l'exploration.
+> Deux précisions sur ce schéma : les `GameEvent` ne circulent pas dans un « bus » asynchrone — c'est une simple valeur d'enum que `Game` passe à `QuestLog::notify`, qui met à jour les quêtes et retourne les messages à afficher ([§7.10](07-specifications/07.10-game-quest.md)) ; et la boucle ne s'arrête qu'à la commande `quit`, à la fin de l'entrée (EOF), à la défaite ou à la fin de la quête principale, alors qu'après une victoire ou une fuite elle reprend à l'exploration.
 
 Concrètement, chaque tour de jeu se déroule ainsi :
 
@@ -106,7 +106,7 @@ Dans le MVP (le périmètre minimal du jeu, défini en [§5.10](#sec-5.10)), une
 |--------|----|---------|---------|---------|----------|------------------------------|
 | **Guerrier** | 120 | 14 | 8 | 8 | 5 % | *Frappe puissante* : dégâts ×2 |
 | **Mage** | 80 | 8 | 4 | 10 | 5 % | *Boule de feu* : ignore la défense |
-| **Voleur** | 95 | 11 | 6 | 14 | 20 % | *Attaque sournoise* : coup critique garanti |
+| **Voleur** | 95 | 11 | 6 | 14 | 20 % | *Attaque sournoise* : dégâts ×2, sans jet de critique |
 
 - La **spéciale** ne consomme pas de mana, pour rester simple : un compteur de temps de recharge, `special_cooldown`, fait le travail. À 0, la spéciale est disponible. L'utiliser remet le compteur à 3 ; à la fin de chaque round, s'il est positif, il diminue de 1 ; au début de chaque combat, `Game::maybe_start_combat` le remet à 0. Concrètement, une spéciale utilisée au tour 1 redevient disponible au tour 4. Si tu veux aller plus loin, des points de mana sont une extension possible.
 - La **fuite** est une action de combat résolue par un jet de dé — sa formule est en [§5.4](#sec-5.4).
@@ -147,7 +147,7 @@ fuite           = d100 ≤ clamp(40 + vitesse_joueur − vitesse_ennemi_max, 10,
 |--------|----------|--------|
 | Guerrier | *Frappe puissante* | `2 × base_damage_against(cible)` |
 | Mage | *Boule de feu* | `max(1, attack_power())` (ignore la défense) |
-| Voleur | *Attaque sournoise* | `2 × base_damage_against(cible)` (critique garanti, sans jet supplémentaire) |
+| Voleur | *Attaque sournoise* | `2 × base_damage_against(cible)` (dégâts doublés, sans jet de critique ni mention « critique ») |
 
 La spéciale cible le **premier ennemi vivant** (plus petit index de `Combat::enemies()`).
 
@@ -211,7 +211,7 @@ La spéciale cible le **premier ennemi vivant** (plus petit index de `Combat::en
 | Situation | Comportement |
 |-----------|--------------|
 | Sac plein (12/12) et nouvel objet | `InventoryError::Full` ; pour un butin ou une récompense, `Game` affiche « Inventaire plein : {nom} perdu. » et l'objet n'est pas ajouté. |
-| Équiper un objet alors qu'un objet occupe déjà le slot | L'objet choisi quitte d'abord le sac, libérant une place ; l'ancien est déséquipé (hook `on_unequip`), remis dans le sac, puis le nouveau est équipé. Le message peut donc contenir les deux lignes. |
+| Équiper un objet alors qu'un objet occupe déjà le slot | L'objet choisi quitte d'abord le sac, libérant une place ; l'ancien est déséquipé (hook `on_unequip`), remis dans le sac, puis le nouveau est équipé. `Inventory::equip` retourne un seul message, qui concatène les deux étapes (déséquipement de l'ancien, puis équipement du nouveau). |
 | Déséquiper alors que le sac est plein | `InventoryError::Full` et l'objet **reste équipé** : la capacité est vérifiée avant le retrait pour éviter une perte silencieuse. |
 | Déséquiper un slot vide | `InventoryError::SlotEmpty`. |
 | Équiper un index invalide ou un objet non équipable | `InventoryError::InvalidIndex` ou `InventoryError::NotEquippable` ; le sac n'est pas modifié. |
@@ -279,7 +279,7 @@ Le Donjon fait exception : aucune rencontre aléatoire (`encounter_chance = 0`, 
 | 1 | Tuer 5 gobelins | `Kill { kind: EnemyKind::Goblin, required: 5 }` | Arc court + 80 XP |
 
 **Déclenchement** :
-- En parlant à l'Ancien (Village, `NpcId(1)`) pour la première fois, `Game` ajoute la quête principale et la quête secondaire au journal `QuestLog`, dans l'état `InProgress`, puis émet `GameEvent::NpcTalked(NpcId(1))`. L'objectif `TalkTo` de la quête principale est donc validé immédiatement après l'ajout, et les dialogues suivants rappellent l'objectif courant sans redémarrer les quêtes.
+- En parlant à l'Ancien (Village, `NpcId(1)`) pour la première fois, `Game` ajoute la quête principale et la quête secondaire au journal `QuestLog`, dans l'état `InProgress`, puis émet `GameEvent::NpcTalked(NpcId(1))`. L'objectif `TalkTo` de la quête principale est donc validé immédiatement après l'ajout, et les dialogues suivants se contentent de réafficher les mêmes répliques du PNJ — l'objectif courant se consulte avec la commande `quest` — sans redémarrer les quêtes.
 - La quête secondaire est donc active dès le premier dialogue avec l'Ancien (elle n'a qu'un seul objectif).
 - Les objectifs `Collect` comptent les **ramassages** (événements `ItemGained`) ; utiliser une Herbe de lune après l'avoir ramassée ne fait pas régresser la progression. Un objectif déjà complété n'est plus mis à jour.
 - Terminer la quête principale (tous ses objectifs complétés) déclenche la victoire : récompenses appliquées, message de félicitations, puis `Game::running = false`.

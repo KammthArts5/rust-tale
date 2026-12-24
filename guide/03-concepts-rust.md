@@ -540,7 +540,7 @@ pub trait Combatant: Entity {
 
 **Un trait est un contrat, pas une classe de base.** Un trait ne contient **aucune donnée** : impossible d'y déclarer un champ. Les données vivent dans la struct (ici, `Character`), le comportement dans le trait — c'est la répartition propre à la composition. Corollaire : une méthode par défaut ne peut utiliser que les méthodes du contrat lui-même — `is_alive` repose sur `current_hp`, pas sur un champ `hp`.
 
-**Supertrait.** `pub trait Combatant: Entity` signifie « tout `Combatant` est aussi un `Entity` » : il faut implémenter `Entity` pour implémenter `Combatant`, et une valeur `&dyn Combatant` est utilisable partout où `&dyn Entity` est attendue (conversions ascendantes — « upcasting » — stables depuis Rust 1.86 ; le repli pour 1.85 est décrit en [§14](14-correspondance-rust-book.md)).
+**Supertrait.** `pub trait Combatant: Entity` signifie « tout `Combatant` est aussi un `Entity` » : il faut implémenter `Entity` pour implémenter `Combatant`, et une valeur `&dyn Combatant` est utilisable partout où `&dyn Entity` est attendue (conversions ascendantes — « upcasting » — stables depuis Rust 1.86 ; le repli pour 1.85 est décrit en [§11](11-erreurs-compilateur.md)).
 
 **Quand utiliser une méthode par défaut ?** Quand l'algorithme est le même pour tous, mais repose sur des primitives que chaque type fournit (`is_alive` repose sur `current_hp`).
 
@@ -688,7 +688,10 @@ pub trait Consumable: Item {
     /// `self: Box<Self>` : la méthode consomme la boîte.
     /// C'est LE receiver à utiliser pour « utiliser et détruire » un objet
     /// derrière un trait object.
-    fn consume(self: Box<Self>, target: &mut dyn Entity) -> Result<ConsumeReport, UseError>;
+    fn consume(
+        self: Box<Self>,
+        target: &mut dyn Entity,
+    ) -> std::result::Result<ConsumeReport, UseError>;
 }
 ```
 
@@ -730,6 +733,8 @@ mod dynamic;
 | `pub(super)` | module parent |
 | `pub(in crate::game)` | sous-arbre précis |
 | *(rien)* | module courant et descendants seulement |
+
+Dans ce projet, seule `pub` et la visibilité par défaut (privée) sont utilisées ; les trois niveaux intermédiaires existent pour des cas plus fins.
 
 **Le prelude du projet** est un raccourci d'imports : un fichier créé vide en Phase 0, complété au fil des phases, et finalisé en Phase 4 :
 
